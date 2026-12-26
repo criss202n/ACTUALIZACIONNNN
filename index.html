@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FEDE: Operación Glow Up</title>
+<meta name="description" content="Simulación de vida en 30 días: tiempo, energía, trabajo, gym, vínculos y tu propia historia rumbo al reencuentro de la Promo 2016." />
+<meta property="og:title" content="FEDE: Operación Glow Up" />
+<meta property="og:description" content="Simulación de vida en 30 días: tiempo, energía, trabajo, gym, vínculos y tu propia historia rumbo al reencuentro de la Promo 2016." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/assets/aistudio/style_eb854d21.css?v=22">
+<link rel="stylesheet" href="/assets/aistudio/comic_finale.css?v=15">
+</head>
+<body>
+
+<div id="game-shell">
+
+  <!-- PANTALLA DE INICIO -->
+  <div id="title-screen" class="overlay-screen active">
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <span class="title-badge">PROMO 2016 • SIMULACIÓN DE VIDA V6.2</span>
+      <h1 class="main-logo" id="title-logo-trigger">FEDE:<br>OPERACIÓN GLOW UP</h1>
+      <p class="sub-logo">30 días reales. Tiempo, energía, trabajo, gym y tu propia historia.</p>
+    </div>
+
+    <div id="title-fede-preview" style="width:195px; height:245px; display:flex; justify-content:center; align-items:center;"></div>
+
+    <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+      <button id="btn-start-new" class="main-btn" style="background:#fef08a; font-size:16px;">▶ COMENZAR NUEVA HISTORIA</button>
+      <button id="btn-continue-save" class="main-btn btn-secondary" style="display:none;">↻ CONTINUAR PARTIDA</button>
+      <button id="btn-open-endings-gallery" type="button" class="main-btn" style="background:#0f172a; color:#f8fafc; border:2px solid #475569; font-size:12px;" onclick="if (typeof openEndingsGalleryModal === 'function') openEndingsGalleryModal();">🏆 FINALES DESBLOQUEADOS (0/10)</button>
+      <button id="btn-open-manual-title" type="button" class="main-btn" style="background:#1e293b; color:#fef08a; border:2px solid #475569; font-size:12px;" onclick="if (typeof openGameManualModal === 'function') openGameManualModal();">📖 MANUAL DEL JUEGO</button>
+      <p style="font-size:10.5px; color:#94a3b8; font-weight:700;">DÍA 01/30 • REENCUENTRO EN 30 DÍAS</p>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="milestone-toast">⭐ ¡NUEVO HITO DESBLOQUEADO!</div>
+
+  <!-- BARRA REAL DE NOTIFICACIONES (WHATSAPP / INSTAGRAM) -->
+  <div id="phone-notif-banner" role="status" aria-live="polite">
+    <button type="button" class="pnb-main" onclick="openPhoneFromNotificationBanner()">
+      <span class="pnb-avatar" id="pnb-avatar">💬</span>
+      <span class="pnb-copy">
+        <span class="pnb-meta-line">
+          <span class="pnb-app" id="pnb-app">WhatsApp</span>
+          <span class="pnb-time" id="pnb-time">ahora</span>
+        </span>
+        <strong id="pnb-title">Grupo de la Promo 2016</strong>
+        <small id="pnb-body">Nuevo mensaje</small>
+      </span>
+    </button>
+    <button type="button" class="pnb-close" onclick="dismissPhoneNotifBanner(event)" aria-label="Cerrar aviso">✕</button>
+  </div>
+
+  <!-- HUD SUPERIOR -->
+  <header id="hud">
+    <div class="hud-top-row">
+      <div class="day-badge">
+        <span id="hud-day-text">DÍA 01/30</span>
+        <span class="time-pill" id="hud-time-pill">☀️ 10:30</span>
+      </div>
+      <div class="money-pill" id="hud-money-pill">$180</div>
+      <div class="hud-actions">
+        <button class="hud-btn" id="btn-open-phone" title="Redes, mensajes y billetera" aria-label="Abrir teléfono">📱</button>
+        <button class="hud-btn" id="btn-open-wardrobe" title="Estilo e Inventario" aria-label="Abrir vestidor">👕</button>
+        <button class="hud-btn" id="btn-open-stats" title="Físico y Perfil" aria-label="Ver estadísticas">📊</button>
+        <button class="hud-btn" id="btn-open-menu" title="Opciones" aria-label="Abrir opciones">⚙️</button>
+      </div>
+    </div>
+
+    <div class="hud-sub-row">
+      <div class="mini-meter">
+        <span>⚡ <strong id="hud-energy-val">65/79</strong></span>
+        <div class="mini-bar-bg">
+          <div class="mini-bar-fill" id="hud-energy-bar" style="width:82%; background:#22c55e;"></div>
+        </div>
+      </div>
+      <div class="mini-meter">
+        <span>💪 Músc. <strong id="hud-muscle-val">0</strong></span>
+        <div class="mini-bar-bg">
+          <div class="mini-bar-fill" id="hud-muscle-bar" style="width:0%; background:#f97316;"></div>
+        </div>
+      </div>
+      <div class="mini-meter">
+        <span>🕒 <strong id="hud-time-left">3h</strong></span>
+        <div class="mini-bar-bg">
+          <div class="mini-bar-fill" id="hud-time-bar" style="width:100%; background:#38bdf8;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glowup-container">
+      <div class="glowup-header">
+        <span>FEDE • GLOW UP: <strong id="hud-glow-pct">2%</strong></span>
+        <span class="glowup-stage-tag" id="hud-stage-label">ETAPA 1: MODO CUEVA</span>
+      </div>
+      <div class="glowup-bar-outer">
+        <div class="glowup-bar-fill" id="hud-glow-bar"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA CONTEXTUAL DEL MUNDO -->
+  <div id="world-context-bar">
+    <div class="ctx-loc-badge">
+      <span>📍</span>
+      <span id="ctx-location-name">Casa / Habitación</span>
+    </div>
+    <span class="ctx-status-pill ctx-status-story" id="ctx-mode-pill">EN ESCENA</span>
+  </div>
+
+  <!-- ÁREA CENTRAL DE ESCENA, NPCs PRESENTES Y FEDE -->
+  <main id="stage-area">
+    <div id="scene-bg-layer"></div>
+    <div id="npc-layer"></div>
+
+    <div id="speech-bubble">
+      <div class="speaker-tag" id="speaker-name">FEDE</div>
+      <div id="speech-text">...</div>
+    </div>
+
+    <div id="action-banner">⚡ EJECUTANDO ACCIÓN...</div>
+    <div id="home-action-stage"></div>
+    <div id="character-layer" class="anim-idle"></div>
+    <div id="fx-layer"></div>
+  </main>
+
+  <!-- PANEL INFERIOR -->
+  <section id="bottom-panel">
+    <div class="episode-header">
+      <h2 class="episode-title" id="ep-title">DÍA 1 — EL MENSAJE</h2>
+      <span class="phase-pill" id="ep-phase-badge">ESCENA</span>
+    </div>
+
+    <div class="narrative-box" id="ep-narrative">Cargando episodio...</div>
+
+    <div id="ep-controls-area"></div>
+  </section>
+
+  <!-- MODAL DE LUGARES, ACTIVIDADES, TRABAJO Y VÍNCULOS -->
+  <div id="world-modal" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" style="font-size:16.5px;" id="world-modal-title">🧭 ACTIVIDADES</h3>
+        <button class="hud-btn" onclick="closeModal('world-modal')">✕</button>
+      </div>
+
+      <div id="free-time-banner" style="background:#fef08a; border:2px solid #111827; border-radius:9px; padding:6px 8px; font-size:11px; font-weight:900; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <span id="free-time-banner-text">☀️ Mañana • Energía: 65/79</span>
+        <button class="mini-action-btn" id="btn-advance-slot-modal" style="background:#bae6fd;" onclick="advanceDaytimeSlot()">⏭️ Pasar turno</button>
+      </div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" id="tab-loc-places" onclick="switchWorldTab('places')">🗺️ Ir a...</button>
+        <button class="tab-btn" id="tab-loc-activities" onclick="switchWorldTab('activities')">⚡ Aquí / Trabajar</button>
+        <button class="tab-btn" id="tab-loc-shop" onclick="switchWorldTab('shop')">🛒 Tienda</button>
+        <button class="tab-btn" id="tab-loc-npcs" onclick="switchWorldTab('npcs')">👥 Vínculos</button>
+      </div>
+
+      <div id="world-tab-content" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+  </div>
+
+  <div id="phone-modal" class="overlay-screen" style="z-index:66; background:rgba(15,23,42,.88);" aria-label="Teléfono de Fede">
+    <div class="modal-card phone-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 class="comic-title" style="font-size:16px;">📱 FEDE PHONE</h3>
+        <button class="hud-btn" onclick="closePhone()" aria-label="Cerrar teléfono">✕</button>
+      </div>
+      <div id="phone-status-bar" style="display:flex;justify-content:space-between;background:#111827;color:#fff;border-radius:8px;padding:5px 8px;font-size:10px;font-weight:900;"></div>
+      <div id="phone-app-content" class="phone-app-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EVENTO CONTEXTUAL INTERRUPTOR -->
+  <div id="event-modal" class="overlay-screen" style="z-index: 72;">
+    <div class="event-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="title-badge" style="background:#0284c7;" id="ev-badge">ACONTECIMIENTO</span>
+        <span style="font-size:11px; font-weight:900; color:#475569;" id="ev-loc-tag">📍 Gimnasio</span>
+      </div>
+      <h3 class="comic-title" style="font-size:18px; color:#111827;" id="ev-title">¿FEDE? ¿SOS VOS?</h3>
+      <div id="ev-visual-box" style="display:flex; justify-content:center; align-items:center; gap:12px; background:#f8fafc; border:2.5px solid #111827; border-radius:12px; padding:8px;"></div>
+      <div id="ev-story-text" style="font-size:12.5px; line-height:1.4; font-weight:700; color:#1e293b; background:#fff; border:2px solid #111827; border-radius:10px; padding:9px; white-space:pre-line;"></div>
+      <div id="ev-choices-box" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL VESTIDOR, ESTILO Y CUARTO -->
+  <div id="wardrobe-modal" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" style="font-size:17px;">👕 ESTILO Y 🏠 CUARTO</h3>
+        <button class="hud-btn" onclick="closeModal('wardrobe-modal')">✕</button>
+      </div>
+      <div class="tab-row">
+        <button class="tab-btn active" id="tab-wardrobe-style" onclick="switchWardrobeTab('style')">👕 Ropa y Estilo</button>
+        <button class="tab-btn" id="tab-wardrobe-room" onclick="switchWardrobeTab('room')">🏠 Cuarto (Slots)</button>
+      </div>
+      <div id="wardrobe-style-panel" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; gap:10px; align-items:center; background:#f8fafc; border:2px solid var(--border-ink); border-radius:12px; padding:8px;">
+          <div id="wardrobe-fede-preview" style="width:115px; height:155px; flex-shrink:0;"></div>
+          <div style="font-size:11.5px; font-weight:800; display:flex; flex-direction:column; gap:4px; flex:1;">
+            <div>Físico: <strong id="w-style-label">HEAVY</strong></div>
+            <div>Gafas: <button class="mini-action-btn" onclick="toggleGlasses()">Alternar Gafas</button></div>
+            <div>Cuarto: <strong id="w-room-label">Caos</strong></div>
+            <div>Horario Gym: <strong id="w-gym-shift">Tarde</strong></div>
+          </div>
+        </div>
+        <div id="wardrobe-items-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+      <div id="wardrobe-room-panel" style="display:none; flex-direction:column; gap:8px;"></div>
+      <button class="main-btn btn-continue" onclick="closeModal('wardrobe-modal')">LISTO</button>
+    </div>
+  </div>
+
+  <!-- MODAL MINIJUEGO / LLAMADA / CHARLA -->
+  <div id="minigame-modal" class="overlay-screen" style="z-index: 68;">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" style="font-size:17px;" id="mg-title">🎮 ACTIVIDAD</h3>
+        <button class="hud-btn" onclick="closeMinigame()">✕</button>
+      </div>
+      <div id="mg-body" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ESTADÍSTICAS Y FÍSICO -->
+  <div id="stats-modal" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" style="font-size:18px;">📊 ESTADO REAL DE FEDE</h3>
+        <button class="hud-btn" onclick="closeModal('stats-modal')">✕</button>
+      </div>
+      <div id="stats-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <div id="physique-summary" style="background:#f1f5f9; border:2px solid var(--border-ink); border-radius:10px; padding:8px; font-size:11px; font-weight:800; line-height:1.4;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL MENÚ -->
+  <div id="menu-modal" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" id="menu-title-trigger" style="font-size:18px; cursor:default;">⚙️ OPCIONES Y GUARDADO</h3>
+        <button class="hud-btn modal-close-x" onclick="closeModal('menu-modal')" aria-label="Cerrar opciones">✕</button>
+      </div>
+      <p style="font-size:12px; font-weight:700; color:#475569;">Partida guardada automáticamente. Tus decisiones, energía máxima por resistencia, trabajos, horarios y memorias quedan registradas.</p>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="main-btn" style="flex:1; font-size:11.5px; background:#fef08a; color:#111827;" onclick="closeModal('menu-modal'); if (typeof openGameManualModal === 'function') openGameManualModal();">📖 MANUAL DEL JUEGO</button>
+        <button type="button" class="main-btn" style="flex:1; font-size:11.5px; background:#e0e7ff; color:#111827;" onclick="closeModal('menu-modal'); if (typeof playPrologueCinematic === 'function') playPrologueCinematic();">🎬 VER PRÓLOGO</button>
+      </div>
+      <button id="btn-toggle-sfx" class="main-btn" style="background:#dcfce7; color:#111827;" onclick="toggleGlobalSfxMute()">🔊 SONIDO GENERAL: ACTIVADO</button>
+      <div style="display:flex; gap:6px;">
+        <button class="main-btn" style="flex:1; font-size:11.5px; background:#bae6fd; color:#111827;" onclick="exportSaveToFile()">💾 EXPORTAR (.JSON)</button>
+        <button class="main-btn" style="flex:1; font-size:11.5px; background:#fef08a; color:#111827;" onclick="triggerImportSaveInput()">📂 IMPORTAR (.JSON)</button>
+      </div>
+      <input id="import-save-input" type="file" accept=".json,application/json" style="display:none;" onchange="importSaveFromFile(this)" />
+      <div id="debug-tools-slot"></div>
+      <button class="main-btn" style="background:#ef4444; color:#fff;" onclick="openResetConfirmModal()">🗑️ REINICIAR CAMPAÑA (DÍA 1)</button>
+    </div>
+  </div>
+
+  <!-- MODAL MANUAL DE JUEGO -->
+  <div id="manual-modal" class="overlay-screen" style="z-index: 96; overflow-y:auto;" aria-labelledby="manual-modal-title">
+    <div class="modal-card manual-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 class="comic-title" id="manual-modal-title" style="font-size:17px;">📖 MANUAL DE SUPERVIVENCIA</h3>
+        <button type="button" class="hud-btn modal-close-x" onclick="closeModal('manual-modal')" aria-label="Cerrar manual">✕</button>
+      </div>
+      <p class="manual-lead">Tenés <strong>30 días reales</strong> para salir de la cueva, cuidar tu bolsillo, entrenar y llegar entero al reencuentro de la Promo 2016.</p>
+      <div class="tab-row manual-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-manual-tab="time" onclick="switchManualTab('time')">⏰ Tiempo</button>
+        <button type="button" class="tab-btn" data-manual-tab="body" onclick="switchManualTab('body')">💪 Cuerpo</button>
+        <button type="button" class="tab-btn" data-manual-tab="social" onclick="switchManualTab('social')">📱 Vínculos</button>
+        <button type="button" class="tab-btn" data-manual-tab="finale" onclick="switchManualTab('finale')">🏆 Día 30</button>
+      </div>
+      <div id="manual-tab-body" class="manual-tab-body"></div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="main-btn" style="flex:1; min-width:140px; font-size:12px; background:#fef08a; color:#0f172a;" onclick="closeModal('manual-modal'); if (typeof playPrologueCinematic === 'function') playPrologueCinematic();">🎬 VER CÓMIC DEL PRÓLOGO</button>
+        <button type="button" class="main-btn btn-continue" style="flex:0.75; min-width:110px; font-size:12px;" onclick="closeModal('manual-modal')">LISTO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GALERÍA DE ESCENAS (SIMULADOR ESTELAR - SOLO ADMIN) -->
+  <div id="gallery-modal" class="overlay-screen" style="overflow-y:auto;">
+    <div class="modal-card gallery-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 class="comic-title" style="font-size:17px;">💋 ESCENA ESTELAR: TERRAZA</h3>
+        <button class="hud-btn modal-close-x" onclick="closeModal('gallery-modal')" aria-label="Cerrar galería">✕</button>
+      </div>
+      <p style="font-size:11px; font-weight:800; color:#475569; margin:0;">Simulador interactivo de final: elegí físico, prenda, corte, barba, lentes y encuadre. Tocá la escena para ampliarla.</p>
+      <div id="gallery-grid" class="cg-gallery-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL GALERÍA DE FINALES DESBLOQUEABLES (PORTADA & CIERRE) -->
+  <div id="endings-gallery-modal" class="overlay-screen" style="z-index: 99; overflow-y:auto;">
+    <div class="modal-card gallery-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 class="comic-title" style="font-size:17px;">🏆 FINALES DESBLOQUEABLES</h3>
+        <button class="hud-btn modal-close-x" onclick="closeModal('endings-gallery-modal')" aria-label="Cerrar finales">✕</button>
+      </div>
+      <div id="endings-gallery-body" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- PRÓLOGO EN CÓMIC ILUSTRADO (ANTES DEL DÍA 1) -->
+  <div id="prologue-cinematic" class="overlay-screen pro-comic-viewer" role="dialog" aria-modal="true" aria-label="Prólogo en cómic de FEDE: Operación Glow Up" aria-live="polite">
+    <div class="cf-shell pro-comic-shell">
+      <div class="cf-progress" id="pro-progress"></div>
+      <div class="cf-topbar">
+        <span class="cf-counter" id="pro-counter">1 / 7 • Promo 2016</span>
+        <div class="cf-actions">
+          <button type="button" class="cf-btn-icon" id="pro-auto-btn" onclick="togglePrologueAutoPlay()" title="Reproducción automática">▶ Auto</button>
+          <button type="button" class="cf-btn-icon" id="pro-clean-btn" onclick="togglePrologueCleanMode()" title="Mostrar u ocultar subtítulos">💬</button>
+          <button type="button" class="cf-btn-icon" id="pro-skip-btn" onclick="skipPrologueCinematic()" title="Ir directo al mensaje">Saltar ⏭</button>
+        </div>
+      </div>
+      <div class="cf-stage pro-comic-stage" id="prologue-stage"></div>
+      <div class="cf-gradient"></div>
+      <div class="cf-tap prev" onclick="handlePrologueStageTap(-1)" title="Anterior"></div>
+      <div class="cf-tap next" onclick="handlePrologueStageTap(1)" title="Siguiente"></div>
+      <div class="cf-caption-box" id="pro-caption-box">
+        <div class="cf-caption-meta">
+          <span class="cf-speaker" id="pro-speaker"></span>
+          <span class="pro-chapter-pill" id="pro-chapter-pill" style="display:none;"></span>
+        </div>
+        <div class="cf-text" id="pro-text"></div>
+      </div>
+      <div class="cf-bottom">
+        <button type="button" class="cf-nav-btn" id="prologue-prev-btn" onclick="stepPrologueCinematic(-1)">← Anterior</button>
+        <button type="button" class="cf-nav-btn primary" id="prologue-next-btn" onclick="stepPrologueCinematic(1)">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL ADMIN SECRETO (5 TOQUES EN EL TÍTULO) -->
+  <div id="admin-modal" class="overlay-screen" style="z-index: 94;">
+    <div class="modal-card admin-modal-card">
+      <div class="admin-header">
+        <div>
+          <h3 class="comic-title admin-title">PANEL ADMIN</h3>
+          <div class="admin-sub">Herramientas del creador · Simulador Estelar incluido</div>
+        </div>
+        <button class="hud-btn admin-close-btn" onclick="closeModal('admin-modal')" aria-label="Cerrar panel admin">✕</button>
+      </div>
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab-btn active" data-admin-tab="time" onclick="switchAdminTab('time')">Tiempo</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="body" onclick="switchAdminTab('body')">Cuerpo</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="social" onclick="switchAdminTab('social')">Vínculos</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="scenes" onclick="switchAdminTab('scenes')">Escenas</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="diag" onclick="switchAdminTab('diag')">Estado</button>
+      </div>
+      <div id="admin-content" class="admin-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN DE REINICIO -->
+  <div id="confirm-reset-modal" class="overlay-screen" style="z-index: 85;">
+    <div class="modal-card">
+      <h3 class="comic-title" style="font-size:17px;">⚠️ ¿REINICIAR HISTORIA?</h3>
+      <p style="font-size:12.5px; font-weight:700; color:#334155;">Se borrará todo el progreso actual y volverás al Día 1 en tu habitación.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="main-btn" style="background:#ef4444; color:#fff;" onclick="resetGameDirect()">SÍ, REINICIAR</button>
+        <button class="main-btn btn-continue" onclick="closeModal('confirm-reset-modal')">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN DE DORMIR TEMPRANO -->
+  <div id="confirm-sleep-modal" class="overlay-screen" style="z-index: 85;">
+    <div class="modal-card">
+      <h3 class="comic-title" style="font-size:17px;">😴 ¿DORMIR TAN TEMPRANO?</h3>
+      <p id="confirm-sleep-text" style="font-size:12.5px; font-weight:700; color:#334155;">Todavía queda día por delante y tenés buena energía disponible.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="main-btn" style="background:#4f46e5; color:#fff;" onclick="closeModal('confirm-sleep-modal'); sleepAndNextDay(true);">SÍ, DORMIR</button>
+        <button class="main-btn btn-continue" onclick="closeModal('confirm-sleep-modal')">SEGUIR DESPIERTO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CINEMÁTICA WHATSAPP INTERACTIVA -->
+  <div id="whatsapp-cinematic" class="overlay-screen" style="z-index: 75;">
+    <div class="wa-phone">
+      <div class="wa-header">
+        <span style="font-size:17px;">💬</span>
+        <div>
+          <div id="wa-group-title">PROMO 2016 🔥🍻</div>
+          <div id="wa-group-sub" style="font-size:10px; opacity:0.85; font-weight:600;">En línea</div>
+        </div>
+      </div>
+      <div class="wa-chat" id="wa-messages-box"></div>
+      <div class="wa-reply-box" id="wa-reply-box" style="display:none;"></div>
+    </div>
+    <button class="main-btn" id="wa-next-btn" style="max-width:375px; margin-top:12px; background:#fef08a; display:none;">CONTINUAR ▶</button>
+  </div>
+
+  <!-- PANTALLA NEGRA IMPACTO -->
+  <div id="blackout-cinematic" class="overlay-screen">
+    <div class="impact-text" id="blackout-text">NO PUEDE SER.</div>
+    <p id="blackout-sub" style="color:#94a3b8; font-weight:800; margin-top:8px; font-size:13.5px;"></p>
+  </div>
+
+  <div id="sleep-cinematic" class="overlay-screen" aria-live="polite">
+    <div class="sleep-cinematic-scene" aria-hidden="true">
+      <div class="sleep-window">
+        <span class="sleep-moon">☾</span>
+        <span class="sleep-sun">☀</span>
+        <span class="sleep-star">✦</span>
+        <span class="sleep-star">✦</span>
+      </div>
+      <div class="sleep-bed">
+        <div class="sleep-pillow"></div>
+        <div id="sleep-cinematic-fede"></div>
+        <div class="sleep-blanket"></div>
+      </div>
+      <div class="sleep-zzz">Zzz</div>
+    </div>
+    <h2 id="sleep-cinematic-title">LA NOCHE TERMINA</h2>
+    <p id="sleep-cinematic-caption">Fede se acomoda para descansar.</p>
+  </div>
+
+  <!-- COMPARACIÓN ANTES / AHORA -->
+  <div id="compare-cinematic" class="overlay-screen">
+    <div class="modal-card">
+      <h3 class="comic-title" style="font-size:18px; text-align:center;" id="compare-title">⚡ EVOLUCIÓN DE FEDE</h3>
+      <div class="compare-grid">
+        <div class="compare-card">
+          <span class="compare-tag" id="compare-before-label" style="background:#ef4444;">DÍA 01 • INICIO</span>
+          <div id="compare-before-svg" style="height:175px; display:flex; justify-content:center; align-items:flex-end;"></div>
+        </div>
+        <div class="compare-card">
+          <span class="compare-tag" style="background:#10b981;" id="compare-after-label">HOY</span>
+          <div id="compare-after-svg" style="height:175px; display:flex; justify-content:center; align-items:flex-end;"></div>
+        </div>
+      </div>
+      <p id="compare-summary" style="font-size:12px; font-weight:800; text-align:center; color:#1e293b;"></p>
+      <button class="main-btn btn-continue" id="compare-close-btn">¡SEGUIR ADELANTE! ▶</button>
+    </div>
+  </div>
+
+  <!-- FINAL DEL JUEGO -->
+  <div id="ending-screen" class="overlay-screen" style="overflow-y:auto;">
+    <div class="modal-card" style="gap:9px;">
+      <div style="text-align:center;">
+        <span class="title-badge" id="ending-badge">FINAL DESBLOQUEADO</span>
+        <h2 class="comic-title" style="font-size:20px; margin-top:5px;" id="ending-title">EL VERDADERO GLOW UP</h2>
+        <div id="ending-cami-badge" class="ending-romance-pill" style="margin-top:5px;"></div>
+      </div>
+
+      <div id="ending-cg-frame" class="ending-cg-frame" style="display:none;">
+        <div id="ending-cg-live" class="ending-cg-live"></div>
+        <div id="ending-cg-caption" class="ending-cg-caption"></div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card">
+          <span class="compare-tag" style="background:#ef4444;">DÍA 01 • INICIO</span>
+          <div id="ending-before-svg" style="height:155px; display:flex; justify-content:center; align-items:flex-end;"></div>
+        </div>
+        <div class="compare-card">
+          <span class="compare-tag" style="background:#10b981;">DÍA 30 • HOY</span>
+          <div id="ending-fede-svg" style="height:155px; display:flex; justify-content:center; align-items:flex-end;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-around; background:#fef08a; border:2px solid var(--border-ink); border-radius:9px; padding:5px; font-weight:900; font-size:11px; font-variant-numeric:tabular-nums;">
+        <span>GLOW UP: <strong id="end-glow">0%</strong></span>
+        <span>MÚSCULO: <strong id="end-mus">0</strong></span>
+        <span>CAMI: <strong id="end-cami">0</strong></span>
+        <span>DUELO: <strong id="end-duel">—</strong></span>
+      </div>
+
+      <div id="ending-badges-row" class="ending-stamps-row"></div>
+
+      <p id="ending-story" style="font-size:11.8px; line-height:1.42; font-weight:700; color:#1e293b; white-space:pre-line;"></p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="main-btn" style="flex:1; min-width:130px; font-size:12px; background:#fef08a; color:#0f172a;" onclick="if (typeof downloadBeforeAfterCard === 'function') downloadBeforeAfterCard();">📥 DESCARGAR TARJETA</button>
+        <button type="button" class="main-btn" style="flex:1; min-width:130px; font-size:12px; background:#1e293b; color:#fef08a;" onclick="if (typeof openEndingsGalleryModal === 'function') openEndingsGalleryModal();">🏆 VER FINALES</button>
+      </div>
+      <button type="button" class="main-btn" style="background:#fef08a; color:#0f172a; font-size:13px;" onclick="if (typeof openThanksScreen === 'function') openThanksScreen();">✨ TERMINAR HISTORIA</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA FINAL: GRACIAS POR JUGAR -->
+  <div id="thanks-screen" class="overlay-screen" aria-labelledby="thanks-heading">
+    <div class="thanks-shell">
+      <span class="title-badge thanks-badge">PROMO 2016 • FIN DEL RECORRIDO</span>
+      <h2 id="thanks-heading" class="main-logo thanks-title">¡GRACIAS<br>POR JUGAR!</h2>
+      <div id="thanks-fede-preview" class="thanks-fede-wrap" aria-hidden="true"></div>
+      <p class="thanks-copy">
+        Treinta días después, Fede salió de la cueva.<br>
+        Tu progreso y los finales desbloqueados quedan guardados.
+      </p>
+      <p id="thanks-endings-label" class="thanks-meta">FINALES DESBLOQUEADOS: 0/10</p>
+      <div class="thanks-actions">
+        <button type="button" id="btn-thanks-home" class="main-btn" style="background:#fef08a; color:#0f172a; font-size:14.5px;" onclick="if (typeof returnToTitleFromEnding === 'function') returnToTitleFromEnding();">🏠 VOLVER AL INICIO</button>
+        <button type="button" class="main-btn" style="background:#0f172a; color:#e2e8f0; border:2px solid #475569; font-size:12px;" onclick="if (typeof backToEndingFromThanks === 'function') backToEndingFromThanks();">← Volver al resumen</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="/assets/aistudio/state_f4f2f6ee.js?v=5"></script>
+<script src="/assets/aistudio/data_ba5e0f65.js?v=4"></script>
+<script src="/assets/aistudio/svg_10b60865.js?v=21"></script>
+<script src="/assets/aistudio/group-banks.js?v=1"></script>
+<script src="/assets/aistudio/group-topics1_0feddf56.js"></script>
+<script src="/assets/aistudio/group-topics2_2a6c59ad.js"></script>
+<script src="/assets/aistudio/group-topics3_a481d42e.js"></script>
+<script src="/assets/aistudio/privados-arcs1_ea9196f3.js"></script>
+<script src="/assets/aistudio/privados-arcs2_efb2c0cc.js"></script>
+<script src="/assets/aistudio/privados-arcs3_e378b4bd.js"></script>
+<script src="/assets/aistudio/privados-arcs4_fd308a5d.js"></script>
+<script src="/assets/aistudio/privados-arcs5_familia.js"></script>
+<script src="/assets/aistudio/privados-live_d3d065d8.js?v=2"></script>
+<script src="/assets/aistudio/ui_611477da.js?v=15"></script>
+<script src="/assets/aistudio/finale_rules.js?v=5"></script>
+<script src="/assets/aistudio/finale_meta.js?v=10"></script>
+<script src="/assets/aistudio/gameplay_d9f6a6d6.js?v=23"></script>
+<script src="/assets/aistudio/prologue_admin.js?v=6"></script>
+<script src="/assets/aistudio/comic_finale.js?v=18"></script>
+<script src="/assets/aistudio/main_fe809674.js?v=7"></script>
+</body>
+</html>

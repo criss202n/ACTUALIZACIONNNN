@@ -1,0 +1,6 @@
+{
+  "name": "AMO Selfie Layer Studio",
+  "description": "Estudio visual e inspector de las 38 capas pixel-aligned (756×1344 WebP RGBA) para las escenas finales 17_selfie y 17_selfie_heavy de FEDE: Operación Glow Up.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
