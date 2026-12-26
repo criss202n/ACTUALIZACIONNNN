@@ -13,7 +13,7 @@
 <meta property="og:description" content="Simulación de vida en 30 días: tiempo, energía, trabajo, gym, vínculos y tu propia historia rumbo al reencuentro de la Promo 2016." />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="/assets/aistudio/style_eb854d21.css?v=25">
+<link rel="stylesheet" href="/assets/aistudio/style_eb854d21.css?v=26">
 <link rel="stylesheet" href="/assets/aistudio/comic_finale.css?v=18">
 </head>
 <body>
@@ -22,20 +22,22 @@
 
   <!-- PANTALLA DE INICIO -->
   <div id="title-screen" class="overlay-screen active">
-    <div style="display:flex; flex-direction:column; align-items:center;">
-      <span class="title-badge">PROMO 2016 • SIMULACIÓN DE VIDA V6.2</span>
-      <h1 class="main-logo" id="title-logo-trigger">FEDE:<br>OPERACIÓN GLOW UP</h1>
-      <p class="sub-logo">30 días reales. Tiempo, energía, trabajo, gym y tu propia historia.</p>
+    <div class="title-hero-head">
+      <span class="title-badge">PROMO 2016 · SIMULACIÓN DE VIDA</span>
+      <h1 class="main-logo" id="title-logo-trigger">FEDE: <br>OPERACIÓN GLOW UP</h1>
+      <p class="sub-logo">Treinta días reales para ordenar tu rutina, trabajar, entrenar y llegar entero al reencuentro.</p>
     </div>
 
-    <div id="title-fede-preview" style="width:195px; height:245px; display:flex; justify-content:center; align-items:center;"></div>
+    <div id="title-fede-preview" class="title-preview-stage"></div>
 
-    <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
-      <button id="btn-start-new" class="main-btn" style="background:#fef08a; font-size:16px;">▶ COMENZAR NUEVA HISTORIA</button>
-      <button id="btn-continue-save" class="main-btn btn-secondary" style="display:none;">↻ CONTINUAR PARTIDA</button>
-      <button id="btn-open-endings-gallery" type="button" class="main-btn" style="background:#0f172a; color:#f8fafc; border:2px solid #475569; font-size:12px;" onclick="if (typeof openEndingsGalleryModal === 'function') openEndingsGalleryModal();">🏆 FINALES DESBLOQUEADOS (0/10)</button>
-      <button id="btn-open-manual-title" type="button" class="main-btn" style="background:#1e293b; color:#fef08a; border:2px solid #475569; font-size:12px;" onclick="if (typeof openGameManualModal === 'function') openGameManualModal();">📖 MANUAL DEL JUEGO</button>
-      <p style="font-size:10.5px; color:#94a3b8; font-weight:700;">DÍA 01/30 • REENCUENTRO EN 30 DÍAS</p>
+    <div class="title-actions-stack">
+      <button id="btn-start-new" data-start="true" class="main-btn title-btn-primary">Comenzar nueva historia</button>
+      <button id="btn-continue-save" class="main-btn btn-secondary title-btn-continue" style="display:none;">Continuar partida</button>
+      <div class="title-secondary-row">
+        <button id="btn-open-endings-gallery" type="button" class="main-btn title-btn-ghost" onclick="if (typeof openEndingsGalleryModal === 'function') openEndingsGalleryModal();">🏆 Finales (0/10)</button>
+        <button id="btn-open-manual-title" type="button" class="main-btn title-btn-ghost" onclick="if (typeof openGameManualModal === 'function') openGameManualModal();">📖 Manual</button>
+      </div>
+      <p class="title-foot-meta">Día 01/30 · Reencuentro en 30 días</p>
     </div>
   </div>
 
@@ -63,32 +65,52 @@
     <div class="hud-top-row">
       <div class="day-badge">
         <span id="hud-day-text">DÍA 01/30</span>
-        <span class="time-pill" id="hud-time-pill">☀️ 10:30</span>
+        <span class="hud-meta-sep" aria-hidden="true">·</span>
+        <span class="time-pill" id="hud-time-pill">Mañana · 10:30</span>
       </div>
-      <div class="money-pill" id="hud-money-pill">$85</div>
-      <div class="hud-actions">
-        <button class="hud-btn" id="btn-open-phone" title="Redes, mensajes y billetera" aria-label="Abrir teléfono">📱</button>
-        <button class="hud-btn" id="btn-open-wardrobe" title="Estilo e Inventario" aria-label="Abrir vestidor">👕</button>
-        <button class="hud-btn" id="btn-open-stats" title="Físico y Perfil" aria-label="Ver estadísticas">📊</button>
-        <button class="hud-btn" id="btn-open-menu" title="Opciones" aria-label="Abrir opciones">⚙️</button>
+      <div class="hud-right-cluster">
+        <div class="money-pill" id="hud-money-pill" title="Saldo disponible">$85</div>
+        <div class="hud-actions">
+          <button class="hud-btn" id="btn-open-phone" title="Redes, mensajes y billetera" aria-label="Abrir teléfono">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg>
+          </button>
+          <button class="hud-btn" id="btn-open-wardrobe" title="Estilo e Inventario" aria-label="Abrir vestidor">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4 5 6.5 3 10l3.5 1.5L8 9.5V20h8V9.5l1.5 2L21 10l-2-3.5L15.5 4a3.5 3.5 0 0 1-7 0Z"/></svg>
+          </button>
+          <button class="hud-btn" id="btn-open-stats" title="Físico y Perfil" aria-label="Ver estadísticas">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg>
+          </button>
+          <button class="hud-btn" id="btn-open-menu" title="Opciones" aria-label="Abrir opciones">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="hud-sub-row">
       <div class="mini-meter">
-        <span>⚡ <strong id="hud-energy-val">65/79</strong></span>
+        <div class="mini-meter-top">
+          <span class="mini-meter-kicker">Energía</span>
+          <strong id="hud-energy-val">65/79</strong>
+        </div>
         <div class="mini-bar-bg">
           <div class="mini-bar-fill" id="hud-energy-bar" style="width:82%; background:#22c55e;"></div>
         </div>
       </div>
       <div class="mini-meter">
-        <span>💪 Músc. <strong id="hud-muscle-val">0</strong></span>
+        <div class="mini-meter-top">
+          <span class="mini-meter-kicker">Músculo</span>
+          <strong id="hud-muscle-val">0</strong>
+        </div>
         <div class="mini-bar-bg">
           <div class="mini-bar-fill" id="hud-muscle-bar" style="width:0%; background:#f97316;"></div>
         </div>
       </div>
       <div class="mini-meter">
-        <span>🕒 <strong id="hud-time-left">3h</strong></span>
+        <div class="mini-meter-top">
+          <span class="mini-meter-kicker">Turno</span>
+          <strong id="hud-time-left">3h</strong>
+        </div>
         <div class="mini-bar-bg">
           <div class="mini-bar-fill" id="hud-time-bar" style="width:100%; background:#38bdf8;"></div>
         </div>
@@ -97,8 +119,8 @@
 
     <div class="glowup-container">
       <div class="glowup-header">
-        <span>FEDE • GLOW UP: <strong id="hud-glow-pct">2%</strong></span>
-        <span class="glowup-stage-tag" id="hud-stage-label">ETAPA 1: MODO CUEVA</span>
+        <span>Glow Up <strong id="hud-glow-pct">2%</strong></span>
+        <span class="glowup-stage-tag" id="hud-stage-label">Etapa 1: Modo Cueva</span>
       </div>
       <div class="glowup-bar-outer">
         <div class="glowup-bar-fill" id="hud-glow-bar"></div>
@@ -109,7 +131,7 @@
   <!-- BARRA CONTEXTUAL DEL MUNDO -->
   <div id="world-context-bar">
     <div class="ctx-loc-badge">
-      <span>📍</span>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
       <span id="ctx-location-name">Casa / Habitación</span>
     </div>
     <span class="ctx-status-pill ctx-status-story" id="ctx-mode-pill">EN ESCENA</span>
@@ -151,9 +173,9 @@
         <button class="hud-btn" onclick="closeModal('world-modal')">✕</button>
       </div>
 
-      <div id="free-time-banner" style="background:#fef08a; border:2px solid #111827; border-radius:9px; padding:6px 8px; font-size:11px; font-weight:900; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+      <div id="free-time-banner" class="free-time-banner">
         <span id="free-time-banner-text">☀️ Mañana • Energía: 65/79</span>
-        <button class="mini-action-btn" id="btn-advance-slot-modal" style="background:#bae6fd;" onclick="advanceDaytimeSlot()">⏭️ Pasar turno</button>
+        <button class="mini-action-btn" id="btn-advance-slot-modal" onclick="advanceDaytimeSlot()">⏭️ Pasar turno</button>
       </div>
 
       <div class="tab-row">
@@ -523,7 +545,7 @@
 <script src="/assets/aistudio/privados-arcs4_fd308a5d.js"></script>
 <script src="/assets/aistudio/privados-arcs5_familia.js"></script>
 <script src="/assets/aistudio/privados-live_d3d065d8.js?v=2"></script>
-<script src="/assets/aistudio/ui_611477da.js?v=21"></script>
+<script src="/assets/aistudio/ui_611477da.js?v=22"></script>
 <script src="/assets/aistudio/finale_rules.js?v=6"></script>
 <script src="/assets/aistudio/finale_meta.js?v=10"></script>
 <script src="/assets/aistudio/gameplay_d9f6a6d6.js?v=32"></script>

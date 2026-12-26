@@ -10,7 +10,7 @@ function updateHUD() {
   const slotRemaining = getTimeRemainingInSlot();
 
   document.getElementById('hud-day-text').textContent = `DÍA ${dayStr}/30`;
-  document.getElementById('hud-time-pill').innerHTML = `${slotIcon} <span class="hud-slot-word">${slotName.toUpperCase()} • </span>${formatClock(currentMinutes)}`;
+  document.getElementById('hud-time-pill').innerHTML = `<span class="hud-slot-word">${slotName} · </span>${formatClock(currentMinutes)}`;
   document.getElementById('hud-money-pill').textContent = `$${gameState.money}`;
   document.getElementById('hud-energy-val').textContent = `${gameState.energy}/${maxE}`;
   document.getElementById('hud-energy-bar').style.width = `${clampVal((gameState.energy / maxE) * 100, 0, 100)}%`;
@@ -39,9 +39,10 @@ function updateHUD() {
   const unreadTotal = typeof getTotalUnreadPhoneCount === 'function' ? getTotalUnreadPhoneCount() : 0;
   const prevUnread = Number(phoneBtn.dataset.unreadCount || 0);
   phoneBtn.dataset.unreadCount = String(unreadTotal);
+  const phoneSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg>';
   phoneBtn.innerHTML = unreadTotal > 0
-    ? `📱<span class="hud-phone-badge${unreadTotal > prevUnread ? ' badge-pulse' : ''}">${unreadTotal > 9 ? '9+' : unreadTotal}</span>`
-    : '📱';
+    ? `${phoneSvg}<span class="hud-phone-badge${unreadTotal > prevUnread ? ' badge-pulse' : ''}">${unreadTotal > 9 ? '9+' : unreadTotal}</span>`
+    : phoneSvg;
 
   if (allowed) {
     modePill.textContent = 'LIBRE • ADMINISTRÁ TU DÍA';
@@ -196,7 +197,7 @@ function getEpisodeActionAnimationKey(ep, activeChoice, selectedOption) {
 
   if (gameState.phase === 'INTRO') {
     phaseBadge.textContent = 'ESCENA';
-    phaseBadge.style.background = '#e0f2fe';
+    phaseBadge.dataset.phase = 'intro';
     document.getElementById('speaker-name').textContent = ep.speaker;
     document.getElementById('speech-text').textContent = ep.speech;
     narrativeBox.textContent = ep.narrative;
@@ -205,7 +206,7 @@ function getEpisodeActionAnimationKey(ep, activeChoice, selectedOption) {
     `;
   } else if (gameState.phase === 'DECISION') {
     phaseBadge.textContent = 'DECISIÓN';
-    phaseBadge.style.background = '#fef08a';
+    phaseBadge.dataset.phase = 'decision';
     document.getElementById('speaker-name').textContent = 'TU TURNO';
     document.getElementById('speech-text').textContent = 'Elegí cómo actúa Fede hoy:';
     narrativeBox.textContent = ep.narrative;
@@ -220,14 +221,14 @@ function getEpisodeActionAnimationKey(ep, activeChoice, selectedOption) {
     const timeBAvailable = canSpendGameTime(durationB, 'esta decisión', false);
     const canA = moneyA && timeAAvailable;
     const canB = moneyB && timeBAvailable;
-    const timeA = `<div style="font-size:9.5px; font-weight:900; color:#475569; margin-top:4px;">⏱ ${formatDuration(durationA)} • ⚡ ${ep.choiceA.energyDelta > 0 ? '+' : ''}${ep.choiceA.energyDelta || 0}</div>`;
-    const timeB = `<div style="font-size:9.5px; font-weight:900; color:#475569; margin-top:4px;">⏱ ${formatDuration(durationB)} • ⚡ ${ep.choiceB.energyDelta > 0 ? '+' : ''}${ep.choiceB.energyDelta || 0}</div>`;
+    const timeA = `<div class="choice-meta-line">⏱ ${formatDuration(durationA)} • ⚡ ${ep.choiceA.energyDelta > 0 ? '+' : ''}${ep.choiceA.energyDelta || 0}</div>`;
+    const timeB = `<div class="choice-meta-line">⏱ ${formatDuration(durationB)} • ⚡ ${ep.choiceB.energyDelta > 0 ? '+' : ''}${ep.choiceB.energyDelta || 0}</div>`;
 
     const lockA = canA ? '' : (!moneyA ? `<div class="choice-lock-tag">🔒 Faltan $${costA - gameState.money}</div>` : `<div class="choice-lock-tag">⏰ No queda tiempo suficiente</div>`);
     const lockB = canB ? '' : (!moneyB ? `<div class="choice-lock-tag">🔒 Faltan $${costB - gameState.money}</div>` : `<div class="choice-lock-tag">⏰ No queda tiempo suficiente</div>`);
 
     const emergencyBtn = (!moneyA && !moneyB)
-      ? `<button class="main-btn" style="margin-top:6px; background:#fce7f3; font-size:11.5px;" onclick="selectOption('C')">💸 Sin saldo suficiente: Ahorrar hoy sin gastar ($0)</button>`
+      ? `<button class="main-btn btn-emergency" style="margin-top:6px; font-size:11.5px;" onclick="selectOption('C')">💸 Sin saldo suficiente: Ahorrar hoy sin gastar ($0)</button>`
       : '';
 
     const lockReasonA = !moneyA
@@ -257,15 +258,15 @@ function getEpisodeActionAnimationKey(ep, activeChoice, selectedOption) {
     `;
   } else if (gameState.phase === 'ACTION') {
     phaseBadge.textContent = 'ACCIÓN';
-    phaseBadge.style.background = '#fed7aa';
+    phaseBadge.dataset.phase = 'action';
     speechBubble.style.display = 'none';
     actionBanner.style.display = 'block';
     actionBanner.textContent = activeChoice.actionText;
     narrativeBox.textContent = activeChoice.actionText;
-    controlsArea.innerHTML = `<div style="text-align:center; font-weight:900; font-size:12.5px; color:#64748b; padding:12px;">⏳ Ejecutando acción...</div>`;
+    controlsArea.innerHTML = `<div class="action-waiting-note">⏳ Ejecutando acción...</div>`;
   } else if (gameState.phase === 'RESULT') {
     phaseBadge.textContent = 'RESULTADO';
-    phaseBadge.style.background = '#bbf7d0';
+    phaseBadge.dataset.phase = 'result';
     const lastHist = gameState.history[gameState.history.length - 1];
     const rText = (lastHist && lastHist.resolvedText) ? lastHist.resolvedText : activeChoice.resultText;
 
@@ -291,12 +292,12 @@ function getEpisodeActionAnimationKey(ep, activeChoice, selectedOption) {
     `;
   } else if (gameState.phase === 'ROOM_WINDOW_DECISION') {
     phaseBadge.textContent = 'DECISIÓN AMBIENTAL';
-    phaseBadge.style.background = '#bae6fd';
+    phaseBadge.dataset.phase = 'decision';
     document.getElementById('speaker-name').textContent = 'FEDE';
     document.getElementById('speech-text').textContent = 'Bueno... ahora que sacamos parte del desastre, ¿abrimos esta ventana o seguimos en modo cueva?';
     narrativeBox.textContent = 'Elige cómo queda el ambiente. Abrirla deja entrar luz y aire; mantenerla cerrada conserva el cuarto más oscuro y cargado. Esta decisión modifica el escenario de forma permanente.';
     const canOpen = canSpendGameTime(10, 'abrir la ventana y ventilar', false);
-    const timeMeta = '<div style="font-size:9.5px;font-weight:900;color:#475569;margin-top:4px;">⏱ 10 min • ⚡ 0</div>';
+    const timeMeta = '<div class="choice-meta-line">⏱ 10 min • ⚡ 0</div>';
     controlsArea.innerHTML = `
       <div class="decision-grid">
         <div class="vs-badge">VS</div>
@@ -314,7 +315,7 @@ function getEpisodeActionAnimationKey(ep, activeChoice, selectedOption) {
     `;
   } else if (gameState.phase === 'ROOM_WINDOW_RESULT') {
     phaseBadge.textContent = 'RESULTADO';
-    phaseBadge.style.background = '#bbf7d0';
+    phaseBadge.dataset.phase = 'result';
     document.getElementById('speaker-name').textContent = 'FEDE';
     const opened = gameState.roomState.windowState === 'open';
     document.getElementById('speech-text').textContent = opened ? '¡AIRE FRESCO! Esto ya parece una habitación de alguien que vive en 2026.' : 'Bueno... por lo menos ya no hay cajas de pizza por todos lados. La ventana sigue clausurada emocionalmente.';
@@ -326,7 +327,7 @@ function getEpisodeActionAnimationKey(ep, activeChoice, selectedOption) {
     const slotName = TIME_SLOTS[gameState.timeOfDayIndex] || 'Mañana';
     const isNight = gameState.timeOfDayIndex === 2;
     phaseBadge.textContent = isNight ? 'NOCHE' : slotName.toUpperCase();
-    phaseBadge.style.background = isNight ? '#ddd6fe' : '#bbf7d0';
+    phaseBadge.dataset.phase = isNight ? 'night' : 'free';
 
     const maxE = getMaxEnergy(gameState);
     const presentHere = getPresentNPCs(gameState).map(id => (typeof getRelationshipContactMeta === 'function' ? getRelationshipContactMeta(id) : NPCS_DB[id])?.name).filter(Boolean);
@@ -342,18 +343,18 @@ function getEpisodeActionAnimationKey(ep, activeChoice, selectedOption) {
     const nextSlotLabel = gameState.timeOfDayIndex === 0 ? 'TARDE' : (gameState.timeOfDayIndex === 1 ? 'NOCHE' : '');
     const minutesToSkip = nextSlotLabel ? Math.max(0, SLOT_START_MINUTES[nextSlotIndex] - getClockMinutes()) : 0;
     const slotBtn = nextSlotLabel
-      ? `<button class="main-btn" style="flex:1; font-size:10.5px; background:#bae6fd;" onclick="advanceDaytimeSlot()">⏭️ ${nextSlotLabel} (-${formatDurationCompact(minutesToSkip)})</button>`
+      ? `<button class="main-btn btn-slot" style="flex:1; font-size:11px;" onclick="advanceDaytimeSlot()">${nextSlotLabel} (-${formatDurationCompact(minutesToSkip)})</button>`
       : '';
     const homeBtn = gameState.location !== 'casa'
-      ? `<button class="main-btn" style="flex:1; font-size:11px; background:#fef08a;" onclick="goHomeQuick()">🏠 CASA</button>`
+      ? `<button class="main-btn btn-home" style="flex:1; font-size:11px;" onclick="goHomeQuick()">Casa</button>`
       : '';
 
     controlsArea.innerHTML = `
-      <div style="display:flex; gap:5px;">
-        <button class="main-btn btn-secondary" style="flex:1.4; font-size:11.5px;" onclick="openWorldModal('places')">🧭 IR / HACER</button>
+      <div class="free-controls-row">
+        <button class="main-btn btn-secondary" style="flex:1.35; font-size:11.5px;" onclick="openWorldModal('places')">Ir / Hacer</button>
         ${slotBtn}
         ${homeBtn}
-        <button class="main-btn btn-sleep" style="flex:1; font-size:11px;" onclick="sleepAndNextDay()">🌙 DORMIR</button>
+        <button class="main-btn btn-sleep" style="flex:1; font-size:11px;" onclick="sleepAndNextDay()">Dormir</button>
       </div>
     `;
   }
