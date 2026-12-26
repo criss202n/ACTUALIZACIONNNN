@@ -22,7 +22,7 @@ function updateHUD() {
   if (timeBarEl) timeBarEl.style.width = `${clampVal((slotRemaining / slotLength) * 100, 0, 100)}%`;
   document.getElementById('hud-glow-pct').textContent = `${gameState.glowUp}%`;
   document.getElementById('hud-glow-bar').style.width = `${gameState.glowUp}%`;
-  document.getElementById('hud-stage-label').textContent = getStageInfo(gameState.glowUp).label;
+  document.getElementById('hud-stage-label').textContent = getStageInfo(gameState.glowUp, gameState).label;
 
   const locMeta = LOCATION_CATALOG[gameState.location] || LOCATION_CATALOG.casa;
   const weekday = WEEKDAYS[getWeekdayIndex(gameState.day)];
@@ -75,6 +75,9 @@ function renderGame() {
   updateHUD();
   if (typeof flushPendingBodyEvolutionCinematic === 'function') {
     flushPendingBodyEvolutionCinematic();
+  }
+  if (typeof flushPendingSecret100Scene === 'function') {
+    flushPendingSecret100Scene();
   }
   const ep = EPISODES[gameState.day - 1];
   if (!ep) return;
@@ -481,36 +484,52 @@ function switchWorldTab(tab) {
     const vipPass = typeof hasGymVipPass === 'function' ? hasGymVipPass(gameState) : false;
     const fatigueVal = gameState.physique?.fatigue || 0;
     const highGymFatigue = fatigueVal >= 75;
-    const gymEnergyCost = Math.max(4, (hasCoachFriendPerk(gameState) ? 9 : 12) - (waBoosts.gymPower ? 3 : 0) - (vipPass ? 2 : 0)) + (highGymFatigue ? 3 : 0);
-    const freelancePay = 45 + (waBoosts.freelanceBonus || 0);
+    const gymEnergyCost = typeof getGymSessionEnergyCost === 'function' ? getGymSessionEnergyCost(gameState) : 15;
+    const gymEntryFee = typeof getGymSessionEntryFee === 'function' ? getGymSessionEntryFee(gameState) : 12;
+    const freelanceSpec = typeof getWorkJobSpec === 'function' ? getWorkJobSpec('freelance', gameState) : { minTotalPay: 55, maxTotalPay: 85, energyCost: 18, minutes: 120, waBonus: 0 };
+    const deliverySpec = typeof getWorkJobSpec === 'function' ? getWorkJobSpec('delivery', gameState) : { minTotalPay: 60, maxTotalPay: 90, energyCost: 20, minutes: 150 };
+    const baristaSpec = typeof getWorkJobSpec === 'function' ? getWorkJobSpec('barista', gameState) : { minTotalPay: 80, maxTotalPay: 120, energyCost: 22, minutes: 210 };
+    const promoSpec = typeof getWorkJobSpec === 'function' ? getWorkJobSpec('promo', gameState) : { minTotalPay: 105, maxTotalPay: 155, energyCost: 24, minutes: 180 };
+    const freelanceDone = typeof hasWorkedJobToday === 'function' && hasWorkedJobToday('freelance', gameState);
+    const deliveryDone = typeof hasWorkedJobToday === 'function' && hasWorkedJobToday('delivery', gameState);
+    const baristaDone = typeof hasWorkedJobToday === 'function' && hasWorkedJobToday('barista', gameState);
+    const promoDone = typeof hasWorkedJobToday === 'function' && hasWorkedJobToday('promo', gameState);
+    const parkRunDone = (gameState.dailyActivityUses?.parkRun || 0) >= 1;
+    const parkPreview = typeof calculateParkRunRewards === 'function' ? calculateParkRunRewards(0, gameState) : { energyCost: 14 };
+    const cafeRestBase = typeof ECONOMY_CONFIG !== 'undefined' ? ECONOMY_CONFIG.CAFE_REST_PRICE : 18;
+    const treatCost = typeof ECONOMY_CONFIG !== 'undefined' ? ECONOMY_CONFIG.TREAT_FRIENDS_PRICE : 45;
     let html = `<p style="font-size:11.5px; font-weight:700; color:#475569;">Actividades y trabajos en <strong>${loc.name}</strong>:</p>`;
 
     if (here === 'gimnasio') {
       const currentGymSlot = TIME_SLOTS[getTimeSlotIndex()] || 'Tarde';
       const gymShiftWarning = getGymShiftMismatchMessage(currentGymSlot);
+      const gymDone = (gameState.dailyActivityUses?.gym || 0) >= 1;
+      const canTrain = !gymDone && gameState.money >= gymEntryFee && gameState.energy >= gymEnergyCost && canSpendGameTime(90, 'entrenar en el gimnasio', false);
       html += `
-        <div class="shop-item-card">
+        <div class="shop-item-card ${gymDone ? 'locked-card' : ''}">
           <div>
-            <div style="font-size:12px; font-weight:900;">💪 Entrenar Fuerza y Resistencia</div>
-            <div style="font-size:10.5px; color:#475569;">90 min • -${gymEnergyCost} ⚡ ${hasCoachFriendPerk(gameState) ? '(Bono Coach Nico)' : ''}${vipPass ? ' • 🎫 Pase Pro (-2⚡/-3 fatiga)' : ''}${waBoosts.gymPower ? ' • Rutina WhatsApp (+2 Fuerza/Músculo)' : ''}${waPlans.nico_gym ? ' • 🎯 Desafío de Nico pendiente' : ''}${gameState.inventory.includes('creatine') ? ' • Creatina: +1 Fuerza' : ''} • Sube músculo, fuerza y energía máxima</div>
+            <div style="font-size:12px; font-weight:900;">💪 Entrenar Fuerza y Resistencia (${gymEntryFee > 0 ? `$${gymEntryFee} pase` : '🎫 Entrada $0'})</div>
+            <div style="font-size:10.5px; color:#475569;">90 min • -${gymEnergyCost} ⚡ ${gymEntryFee > 0 ? `• -$${gymEntryFee} pase` : ''}${hasCoachFriendPerk(gameState) ? ' (Descuento Nico)' : ''}${vipPass ? ' • 🎫 Pase Pro (-2⚡/-3 fatiga)' : ''}${waBoosts.gymPower ? ' • Rutina WhatsApp (+2 Fuerza/Músculo)' : ''}${waPlans.nico_gym ? ' • 🎯 Desafío de Nico pendiente' : ''}${gameState.inventory.includes('creatine') ? ' • Creatina: +1 Fuerza' : ''} • Sube músculo, fuerza y energía máxima</div>
+            ${gameState.money < gymEntryFee && !gymDone ? `<div style="margin-top:4px; color:#b91c1c; font-size:10px; font-weight:900;">💸 Te faltan $${gymEntryFee - gameState.money} para el pase diario.</div>` : ''}
             ${highGymFatigue ? `<div style="margin-top:4px; color:#b91c1c; font-size:10px; font-weight:900;">⚠️ Fatiga alta (${fatigueVal}/100): cuesta +3⚡ extra y ganás menos fuerza/músculo.</div>` : ''}
             ${gymShiftWarning ? `<div style="margin-top:5px; color:#b91c1c; font-size:10px; font-weight:900;">⚠️ ${gymShiftWarning}${(currentGymSlot === 'Tarde' && gameState.flags?.camiStoppedGoingSameGym) ? ' (Tarde pausado hasta ver a Cami en la Cafetería; podés pasarte a Noche o volver a Casa.)' : ` <button type="button" class="mini-action-btn" style="padding:1px 6px;font-size:9px;margin-left:3px;background:#fef08a;" onclick="setGymShift('${currentGymSlot}'); switchWorldTab('activities');">Cambiar a ${currentGymSlot}</button>`}</div>` : ''}
           </div>
-          <button class="mini-action-btn" ${gameState.energy < gymEnergyCost || !canSpendGameTime(90, 'entrenar en el gimnasio', false) ? 'disabled' : ''} onclick="closeModal('world-modal'); openGymMinigame();">ENTRENAR</button>
+          <button class="mini-action-btn" ${!canTrain ? 'disabled' : ''} onclick="closeModal('world-modal'); openGymMinigame();">${gymDone ? 'HECHO HOY' : 'ENTRENAR'}</button>
         </div>
       `;
     } else if (here === 'casa') {
       const currentSlots = gameState.roomState?.slots || INITIAL_ROOM_SLOTS;
       const usedSlotsCount = ROOM_SLOTS.filter(s => Boolean(currentSlots[s.id])).length;
+      const canFreelance = !freelanceDone && gameState.energy >= freelanceSpec.energyCost && canSpendGameTime(freelanceSpec.minutes, 'trabajar desde la PC', false);
       html += `
         <div style="background:#fef3c7;border:2px solid #111827;border-radius:10px;padding:7px;font-size:10.5px;font-weight:800;">🏠 En casa podés trabajar o estudiar en la PC, cocinar con provisiones, ordenar el cuarto y descansar. Stock: 🥕 ${gameState.foodStock.ingredients} ingredientes • 🍎 ${gameState.foodStock.snacks} snacks.</div>
         <div class="shop-item-card">
           <div><div style="font-size:12px;font-weight:900;">🪑 Slots del Cuarto (${usedSlotsCount}/${ROOM_SLOTS.length} sitios ocupados)</div><div style="font-size:10.5px;color:#475569;">Colocá, guardá o vendé muebles y objetos del Bazar por sitio.</div></div>
           <button class="mini-action-btn" style="background:#bae6fd;" onclick="closeModal('world-modal'); openWardrobeModal('room');">ORGANIZAR</button>
         </div>
-        <div class="shop-item-card">
-          <div><div style="font-size:12px;font-weight:900;">💻 Trabajo desde la PC (+$${freelancePay})</div><div style="font-size:10.5px;color:#475569;">2 h • -${gameState.roomState.decorations.includes('ergonomic_chair') ? 16 : 18} ⚡ • +2 Constancia${waBoosts.freelanceBonus ? ` • 📱 Dato de Marcos (+$${waBoosts.freelanceBonus})` : ''}</div></div>
-          <button class="mini-action-btn" ${gameState.energy < (gameState.roomState.decorations.includes('ergonomic_chair') ? 16 : 18) || !canSpendGameTime(120, 'trabajar desde la PC', false) ? 'disabled' : ''} onclick="doWorkJob('freelance')">TRABAJAR</button>
+        <div class="shop-item-card ${freelanceDone ? 'locked-card' : ''}">
+          <div><div style="font-size:12px;font-weight:900;">🔌 Flujo en Red en PC (+$${freelanceSpec.minTotalPay} a $${freelanceSpec.maxTotalPay})</div><div style="font-size:10.5px;color:#475569;">${freelanceDone ? 'Ya completaste tu turno de PC hoy' : `2 h • -${freelanceSpec.energyCost} ⚡ • Conectar nodos en servidor (+2/3 Constancia, +Intelecto)${freelanceSpec.waBonus ? ` • 📱 Dato de Marcos (+$${freelanceSpec.waBonus})` : ''}`}</div></div>
+          <button class="mini-action-btn" ${!canFreelance ? 'disabled' : ''} onclick="doWorkJob('freelance')">${freelanceDone ? 'HECHO HOY' : 'TRABAJAR'}</button>
         </div>
         ${renderDailyActivityCard('home','cook')}
         ${renderDailyActivityCard('home','cleanRoom')}
@@ -550,35 +569,37 @@ function switchWorldTab(tab) {
         </div>
       `;
     } else if (here === 'parque') {
+      const canRun = !parkRunDone && gameState.energy >= parkPreview.energyCost && canSpendGameTime(60, 'salir a correr', false);
+      const canDeliver = !deliveryDone && gameState.energy >= deliverySpec.energyCost && canSpendGameTime(deliverySpec.minutes, 'hacer un reparto', false);
       html += `
-        <div class="shop-item-card">
+        <div class="shop-item-card ${parkRunDone ? 'locked-card' : ''}">
           <div>
-            <div style="font-size:12px; font-weight:900;">🏃‍♂️ Trote Activo al Aire Libre</div>
-            <div style="font-size:10.5px; color:#475569;">60 min • -10 ⚡ • +5 Resistencia (sube tu Energía Máx) y -3 Grasa ${hasLucasFriendPerk(gameState) ? '(+Bono Lucas)' : ''}${waPlans.lucas_park ? ' • 🎯 Plan con Lucas (+3 Resistencia, +4 Afinidad)' : ''}</div>
+            <div style="font-size:12px; font-weight:900;">🏃‍♂️ Trote en Ritmo (Minijuego)</div>
+            <div style="font-size:10.5px; color:#475569;">${parkRunDone ? 'Ya saliste a correr hoy' : `60 min • -${parkPreview.energyCost} ⚡ • Minijuego de zancadas (+2 a +4 Resistencia, -1 a -3% Grasa)${hasLucasFriendPerk(gameState) ? ' (+Bono Lucas)' : ''}${waPlans.lucas_park ? ' • 🎯 Plan con Lucas' : ''}`}</div>
           </div>
-          <button class="mini-action-btn" ${gameState.energy < 10 || !canSpendGameTime(60, 'salir a correr', false) ? 'disabled' : ''} onclick="doParkRun()">CORRER</button>
+          <button class="mini-action-btn" ${!canRun ? 'disabled' : ''} onclick="doParkRun()">${parkRunDone ? 'HECHO HOY' : 'CORRER'}</button>
         </div>
-        <div class="shop-item-card">
+        <div class="shop-item-card ${deliveryDone ? 'locked-card' : ''}">
           <div>
-            <div style="font-size:12px; font-weight:900;">🚲 Reparto / Pasear Perros (+$40)</div>
-            <div style="font-size:10.5px; color:#475569;">2 h 30 min • Consume 22 ⚡ • +3 Resistencia y -2 Grasa</div>
+            <div style="font-size:12px; font-weight:900;">🚲 Ruta Express / Reparto (+$${deliverySpec.minTotalPay} a $${deliverySpec.maxTotalPay})</div>
+            <div style="font-size:10.5px; color:#475569;">${deliveryDone ? 'Ya completaste tu turno de reparto hoy' : `2 h 30 min • -${deliverySpec.energyCost} ⚡ • Minijuego de carriles (+3/4 Resistencia, -2/3% Grasa)`}</div>
           </div>
-          <button class="mini-action-btn" ${gameState.energy < 22 || !canSpendGameTime(150, 'hacer un reparto', false) ? 'disabled' : ''} onclick="doWorkJob('delivery')">TRABAJAR</button>
+          <button class="mini-action-btn" ${!canDeliver ? 'disabled' : ''} onclick="doWorkJob('delivery')">${deliveryDone ? 'HECHO HOY' : 'TRABAJAR'}</button>
         </div>
       `;
     } else if (here === 'canchita') {
       const presentFriends = getPresentNPCs(gameState).filter(id => ['cami', 'gonza', 'lucas'].includes(id));
       const friendNames = presentFriends.map(id => NPCS_DB[id]?.name || id).join(', ');
       const treatedToday = gameState.flags?.treatedFriendsDay === gameState.day;
-      const canTreat = !treatedToday && presentFriends.length > 0 && gameState.money >= 35 && gameState.energy >= 2 && canSpendGameTime(45, 'invitar la ronda', false);
+      const canTreat = !treatedToday && presentFriends.length > 0 && gameState.money >= treatCost && gameState.energy >= 2 && canSpendGameTime(45, 'invitar la ronda', false);
       html += `
         <div class="shop-item-card">
-          <div><div style="font-size:12px;font-weight:900;">⚽ Jugar un rato con los chicos</div><div style="font-size:10.5px;color:#475569;">60 min • -8 ⚡ • +4 Social y +2 Confianza${waPlans.gonza_canchita ? ' • 🎯 Plan con Gonza (+5 Afinidad, +3 Social, +3 Confianza)' : ''}</div></div>
-          <button class="mini-action-btn" ${gameState.energy < 8 || !canSpendGameTime(60, 'jugar en la canchita', false) ? 'disabled' : ''} onclick="doCanchitaActivity()">JUGAR</button>
+          <div><div style="font-size:12px;font-weight:900;">⚽ Jugar un rato con los chicos</div><div style="font-size:10.5px;color:#475569;">60 min • -10 ⚡ • +2 Social y +1 Confianza${waPlans.gonza_canchita ? ' • 🎯 Plan con Gonza (+3 Afinidad, +2 Social, +2 Confianza)' : ''}</div></div>
+          <button class="mini-action-btn" ${gameState.energy < 10 || !canSpendGameTime(60, 'jugar en la canchita', false) ? 'disabled' : ''} onclick="doCanchitaActivity()">JUGAR</button>
         </div>
         <div class="shop-item-card">
           <div>
-            <div style="font-size:12px;font-weight:900;">🍕 Invitar algo a la banda (-$35)</div>
+            <div style="font-size:12px;font-weight:900;">🍕 Invitar algo a la banda (-$${treatCost})</div>
             <div style="font-size:10.5px;color:#475569;">${treatedToday ? 'Ya invitaste una ronda hoy' : (presentFriends.length ? `45 min • -2⚡ • Con ${friendNames} (+5 Afinidad, +4 Social, +3 Confianza)` : 'No hay amigos presentes en este turno')}</div>
           </div>
           <button class="mini-action-btn" ${!canTreat ? 'disabled' : ''} onclick="doTreatFriendsOrCami()">INVITAR</button>
@@ -586,45 +607,47 @@ function switchWorldTab(tab) {
       `;
     } else if (here === 'cafeteria') {
       const gonzaPresentPerk = hasGonzaFriendPerk(gameState) && getPresentNPCs(gameState).includes('gonza');
-      const cafePrice = (gonzaPresentPerk || waBoosts.freeCoffee) ? 0 : 15;
+      const cafePrice = (gonzaPresentPerk || waBoosts.freeCoffee) ? 0 : cafeRestBase;
       const coffeeCapped = gameState.coffeeTodayCount >= 2;
       const camiHere = getPresentNPCs(gameState).includes('cami');
       const presentFriends = getPresentNPCs(gameState).filter(id => ['cami', 'gonza', 'lucas'].includes(id));
       const friendNames = presentFriends.map(id => NPCS_DB[id]?.name || id).join(', ');
       const treatedToday = gameState.flags?.treatedFriendsDay === gameState.day;
-      const canTreat = !treatedToday && presentFriends.length > 0 && gameState.money >= 35 && gameState.energy >= 2 && canSpendGameTime(45, 'invitar la ronda', false);
+      const canTreat = !treatedToday && presentFriends.length > 0 && gameState.money >= treatCost && gameState.energy >= 2 && canSpendGameTime(45, 'invitar la ronda', false);
+      const canBarista = !baristaDone && gameState.energy >= baristaSpec.energyCost && canSpendGameTime(baristaSpec.minutes, 'trabajar en la cafetería', false);
       html += `
         <div class="shop-item-card">
           <div>
-            <div style="font-size:12px; font-weight:900;">☕ Tomar un Café (${cafePrice === 0 ? 'INVITA GONZA' : '$15'})</div>
+            <div style="font-size:12px; font-weight:900;">☕ Tomar un Café (${cafePrice === 0 ? 'INVITA GONZA' : `$${cafePrice}`})</div>
             <div style="font-size:10.5px; color:#475569;">${coffeeCapped ? 'Ya tomaste 2 cafés hoy (máx. diario)' : `45 min • Recupera +${waBoosts.freeCoffee ? 16 : 12} ⚡ (máx. 2 cafés/día)${waPlans.cami_cafe ? (camiHere ? ' • 💛 ¡Cami está acá: cumple el café pendiente!' : ' • 🎯 Café pendiente con Cami (vení cuando esté)') : ''}`}</div>
           </div>
           <button class="mini-action-btn" ${coffeeCapped || gameState.money < cafePrice || !canSpendGameTime(45, 'tomar un café', false) ? 'disabled' : ''} onclick="doCafeRest(${cafePrice})">PEDIR</button>
         </div>
         <div class="shop-item-card">
           <div>
-            <div style="font-size:12px;font-weight:900;">🥐 Invitar café y algo rico (-$35)</div>
+            <div style="font-size:12px;font-weight:900;">🥐 Invitar café y algo rico (-$${treatCost})</div>
             <div style="font-size:10.5px;color:#475569;">${treatedToday ? 'Ya invitaste una ronda hoy' : (presentFriends.length ? `45 min • -2⚡ • Para ${friendNames} (+5 Afinidad, +4 Social, +3 Confianza)` : 'Vení cuando esté Cami, Gonza o Lucas')}</div>
           </div>
           <button class="mini-action-btn" ${!canTreat ? 'disabled' : ''} onclick="doTreatFriendsOrCami()">INVITAR</button>
         </div>
-        <div class="shop-item-card">
+        <div class="shop-item-card ${baristaDone ? 'locked-card' : ''}">
           <div>
-            <div style="font-size:12px; font-weight:900;">☕ Ayudante de Barra (+$55)</div>
-            <div style="font-size:10.5px; color:#475569;">4 h • Consume 22 ⚡ • +3 Social</div>
+            <div style="font-size:12px; font-weight:900;">☕ Hora Pico en Barra (+$${baristaSpec.minTotalPay} a $${baristaSpec.maxTotalPay})</div>
+            <div style="font-size:10.5px; color:#475569;">${baristaDone ? 'Ya hiciste tu turno de barra hoy' : `3 h 30 min • -${baristaSpec.energyCost} ⚡ • Minijuego de pedidos (+3/4 Social)`}</div>
           </div>
-          <button class="mini-action-btn" ${gameState.energy < 22 || !canSpendGameTime(240, 'trabajar en la cafetería', false) ? 'disabled' : ''} onclick="doWorkJob('barista')">TRABAJAR</button>
+          <button class="mini-action-btn" ${!canBarista ? 'disabled' : ''} onclick="doWorkJob('barista')">${baristaDone ? 'HECHO HOY' : 'TRABAJAR'}</button>
         </div>
       `;
     } else if (here === 'centro_comercial') {
       const meetsReq = gameState.stats.estilo >= 28 || gameState.stats.confianza >= 28;
+      const canPromo = !promoDone && meetsReq && gameState.energy >= promoSpec.energyCost && canSpendGameTime(promoSpec.minutes, 'hacer un encargo comercial', false);
       html += `
-        <div class="shop-item-card">
+        <div class="shop-item-card ${promoDone ? 'locked-card' : ''}">
           <div>
-            <div style="font-size:12px; font-weight:900;">🛍️ Promotor / Encargo Comercial (+$75)</div>
-            <div style="font-size:10.5px; color:#475569;">${meetsReq ? '3 h • Consume 24 ⚡ • +2 Confianza' : 'Requiere Estilo 28+ o Confianza 28+ para el puesto'}</div>
+            <div style="font-size:12px; font-weight:900;">🛍️ Pitch Perfecto / Promotor (+$${promoSpec.minTotalPay} a $${promoSpec.maxTotalPay})</div>
+            <div style="font-size:10.5px; color:#475569;">${promoDone ? 'Ya cerraste tu turno comercial hoy' : (meetsReq ? `3 h • -${promoSpec.energyCost} ⚡ • Minijuego de carisma y objeción (+2/3 Confianza, +Social)` : 'Requiere Estilo 28+ o Confianza 28+ para el puesto')}</div>
           </div>
-          <button class="mini-action-btn" ${!meetsReq || gameState.energy < 24 || !canSpendGameTime(180, 'hacer un encargo comercial', false) ? 'disabled' : ''} onclick="doWorkJob('promo')">TRABAJAR</button>
+          <button class="mini-action-btn" ${!canPromo ? 'disabled' : ''} onclick="doWorkJob('promo')">${promoDone ? 'HECHO HOY' : 'TRABAJAR'}</button>
         </div>
       `;
     } else {
@@ -633,11 +656,11 @@ function switchWorldTab(tab) {
 
     html += `
       <div style="background:#f1f5f9; border:2px solid #cbd5e1; border-radius:9px; padding:7px; font-size:10.5px; font-weight:800; color:#334155;">
-        💼 <strong>Trabajos disponibles por zona:</strong><br>
-        • Casa: Trabajo en PC (+$45 / -18⚡ / 2 h)<br>
-        • Parque (Día 8+): Reparto/Perros (+$40 / -22⚡ / 2 h 30 min)<br>
-        • Cafetería (Día 13+): Barra (+$55 / -22⚡ / 4 h)<br>
-        • Centro Comercial (Día 16+): Promotor (+$75 / -24⚡ / 3 h)
+        💼 <strong>Trabajos con minijuego (1 turno/día por rubro):</strong><br>
+        • Casa: PC (+$${freelanceSpec.minTotalPay}–$${freelanceSpec.maxTotalPay} / -${freelanceSpec.energyCost}⚡ / 2 h)<br>
+        • Parque (Día 8+): Reparto (+$60–$90 / -20⚡ / 2 h 30 min)<br>
+        • Cafetería (Día 13+): Barra (+$80–$120 / -22⚡ / 3 h 30 min)<br>
+        • Centro Comercial (Día 16+): Promotor (+$105–$155 / -24⚡ / 3 h)
       </div>
     `;
 
@@ -1809,20 +1832,20 @@ function buildDynamicInstaReactions(type, score, state) {
 
   if (type === 'caption') {
     const qLikes = getFedeQuoteLikesTotal(state);
-    if (qLikes >= 25) {
-      pool.push({ actorId: 'gonza', text: '¡Ya sos el poeta de la Promo, hermano! Se re nota otra energía 🔥' });
-      pool.push({ actorId: 'lucas', text: 'Constancia de verdad. ¡Qué buena frase!' });
-      if ((state.stats?.confianza || 0) >= 38) {
-        pool.push({ actorId: 'cami', text: 'Me gusta cómo venís escribiendo últimamente, Fede.' });
+    if (qLikes >= 35 && (state.glowUp || 0) >= 55) {
+      pool.push({ actorId: 'gonza', text: 'Ok, admito que esta vez no fueron solo palabras. Se nota el cambio.' });
+      pool.push({ actorId: 'lucas', text: 'Después de tanto tiempo, se te nota la cabeza ordenada.' });
+      if ((state.stats?.confianza || 0) >= 48) {
+        pool.push({ actorId: 'cami', text: 'Me sorprendió leerte así, Fede. Bien ahí.' });
       }
-    } else if (score >= 62) {
-      pool.push({ actorId: 'gonza', text: '¡Banco a mil ese mensaje, hermano! El día 30 venís con otra cabeza 🔥' });
-      pool.push({ actorId: 'lucas', text: 'Tal cual, constancia pura. ¡Buena frase!' });
+    } else if (score >= 64 && (state.glowUp || 0) >= 40) {
+      pool.push({ actorId: 'lucas', text: 'Mientras sostengas esto en persona y no solo acá, bien.' });
+      pool.push({ actorId: 'marcos', text: 'Veremos si llegás así al reencuentro, loco.' });
     } else if (score >= 48) {
-      pool.push({ actorId: 'lucas', text: 'Paso a paso, pero firme. ¡Qué buena frase!' });
-      pool.push({ actorId: 'marcos', text: 'Buena reflexión, loco. Se nota que estás ordenando la cabeza.' });
+      pool.push({ actorId: 'marcos', text: 'Frases lindas subimos todos. Falta ver hechos.' });
+      pool.push({ actorId: 'gonza', text: 'Hace banda que no aparecés, hermano. Ojalá esta vez sí dure.' });
     } else {
-      pool.push({ actorId: 'gonza', text: 'Bien ahí animándote a escribir, hermano. Te banco 🤝' });
+      pool.push({ actorId: 'gonza', text: 'Che, suena lindo… pero ya te escuché esa hace diez años 😅' });
     }
     // Inyectar comentario picante (Grupo A o D) para que no todo sea aplausos
     const useBait = state.day >= 5 && (state.day % 2 === 1);
@@ -1833,17 +1856,17 @@ function buildDynamicInstaReactions(type, score, state) {
     if (pick) pool.unshift({ actorId: pick.actorId, text: pick.text });
   } else {
     if (isDirtyRoom) {
-      pool.push({ actorId: 'gonza', text: 'Hermano qué buena onda verte, pero abrí esa ventana aunque sea 😂' });
-      pool.push({ actorId: 'marcos', text: 'Iluminación azul de cueva 2016, estética pura 😅' });
+      pool.push({ actorId: 'gonza', text: 'Hermano, diez años y esa pieza sigue igual 😅 abrí la ventana.' });
+      pool.push({ actorId: 'marcos', text: 'Parece que el tiempo no pasó en esa cueva.' });
     } else if (isStained) {
-      pool.push({ actorId: 'gonza', text: 'Esa remera tiene más historias que el grupo 😂 igual banco que te animes!' });
+      pool.push({ actorId: 'marcos', text: '¿En serio subiste foto con la remera manchada?' });
     }
 
     if (isGym && score >= 58) {
-      pool.push({ actorId: 'coach', text: 'Buena sesión hoy, Fede. La constancia ya se nota en la postura 💪' });
-      pool.push({ actorId: 'lucas', text: 'Se nota ese ritmo en el gym, ¡seguí así!' });
+      pool.push({ actorId: 'coach', text: 'Buen turno. Lo que cuenta es volver la próxima semana.' });
+      if ((state.glowUp || 0) >= 45) pool.push({ actorId: 'lucas', text: 'Ahora sí parece que vas en serio.' });
     } else if (isBarber && score >= 55) {
-      pool.push({ actorId: 'barbero', text: '¡Quedó pintado ese corte, campeón! Se nota la diferencia 💈' });
+      pool.push({ actorId: 'barbero', text: 'Ahí se nota un poco más prolijo. A mantenerlo.' });
     }
 
     const confNow = state.stats?.confianza || 0;
@@ -1858,15 +1881,15 @@ function buildDynamicInstaReactions(type, score, state) {
     const pick = spicyPool[(state.day + (state.socialPosts?.length || 0)) % spicyPool.length];
     if (pick) pool.unshift({ actorId: pick.actorId, text: pick.text });
 
-    if (confNow < 35) {
-      pool.push({ actorId: 'gonza', text: '¡Bien ahí animándote aunque te cueste, hermano! Te banco mil 🤝' });
-    } else if (score >= 70 && confNow >= 45) {
-      pool.push({ actorId: 'cami', text: '¡Fede! Qué bien se te ve con esa seguridad ✨' });
-      pool.push({ actorId: 'gonza', text: '¡FACHAAA! El día 30 no te va a reconocer nadie hermano 🔥' });
-    } else if (score >= 54 && confNow >= 38) {
-      pool.push({ actorId: 'lucas', text: 'Paso a paso, pero firme. ¡Buena foto!' });
+    if (confNow < 35 || (state.glowUp || 0) < 30) {
+      pool.push({ actorId: 'gonza', text: 'Se agradece que des señales de vida… pero todavía falta bastante, loco.' });
+    } else if (score >= 72 && confNow >= 50 && (state.glowUp || 0) >= 75) {
+      pool.push({ actorId: 'cami', text: 'Fede… de verdad se nota el respeto que te pusiste este mes ✨' });
+      pool.push({ actorId: 'gonza', text: 'Ah bueno, cerrá el estadio. Esta sí no la vi venir 🔥' });
+    } else if (score >= 54 && confNow >= 40 && (state.glowUp || 0) >= 45) {
+      pool.push({ actorId: 'lucas', text: 'Bueno, ahora sí se nota otra postura.' });
     } else {
-      pool.push({ actorId: 'gonza', text: 'Bien ahí saliendo de la cueva de a poco, loco 🤝' });
+      pool.push({ actorId: 'gonza', text: 'Aflojar ahora sería la de siempre. Seguí metiéndole.' });
     }
   }
 
@@ -1945,10 +1968,14 @@ function createInstagramPost(type, caption, source = 'phone', extra = {}) {
 
   gameState.flags.socialMediaUsed = true;
   if (type === 'selfie') gameState.flags.postedPhoto = true;
-  gameState.stats.social = clampVal(gameState.stats.social + (photoScore >= 42 ? 2 : 1), 0, 100);
-  if (photoScore >= 68) {
-    gameState.stats.confianza = clampVal(gameState.stats.confianza + 2, 0, 100);
+  if (!gameState.flags.igDailyStats) gameState.flags.igDailyStats = {};
+  const postKey = `post_${gameState.day}`;
+  if ((gameState.flags.igDailyStats[postKey] || 0) < 1) {
+    gameState.flags.igDailyStats[postKey] = 1;
     gameState.stats.social = clampVal(gameState.stats.social + 1, 0, 100);
+    if (photoScore >= 68) {
+      gameState.stats.confianza = clampVal(gameState.stats.confianza + 1, 0, 100);
+    }
   }
   return post;
 }
@@ -2039,12 +2066,12 @@ function applyQuoteLikesProgression(state = gameState) {
 
   const newTiers = earnedTier - claimed;
   state.flags.quoteLikesBonusClaimed = earnedTier;
-  state.stats.confianza = clampVal(state.stats.confianza + newTiers * 2, 0, 100);
-  state.stats.social = clampVal(state.stats.social + newTiers * 2, 0, 100);
+  state.stats.confianza = clampVal(state.stats.confianza + newTiers, 0, 100);
+  state.stats.social = clampVal(state.stats.social + newTiers, 0, 100);
   if (state.relationships?.cami) {
     state.relationships.cami.affinity = clampVal((state.relationships.cami.affinity || 0) + newTiers, -50, 100);
   }
-  addInstaActivity('🔥', `Tus frases ya suman ${totalLikes} Me gusta: el apoyo te dio +${newTiers * 2} Confianza y +${newTiers * 2} Social.`);
+  addInstaActivity('🔥', `Tus frases ya suman ${totalLikes} Me gusta: el apoyo te dio +${newTiers} Confianza y +${newTiers} Social.`);
   return true;
 }
 
@@ -2318,7 +2345,13 @@ function submitNpcPostComment(postId, choiceIdx) {
     rel.affinity = clampVal((rel.affinity || 0) + 2, -50, 100);
     rel.trust = clampVal((rel.trust || 0) + 1, 0, 100);
   }
-  gameState.stats.social = clampVal((gameState.stats.social || 0) + 1, 0, 100);
+  if (!gameState.flags) gameState.flags = {};
+  if (!gameState.flags.igDailyStats) gameState.flags.igDailyStats = {};
+  const cKey = `comment_${gameState.day}`;
+  if ((gameState.flags.igDailyStats[cKey] || 0) < 2) {
+    gameState.flags.igDailyStats[cKey] = (gameState.flags.igDailyStats[cKey] || 0) + 1;
+    gameState.stats.social = clampVal((gameState.stats.social || 0) + 1, 0, 100);
+  }
   if (post.profileId !== 'promo') {
     ig.pendingNpcCommentReplies.push({
       postId,
@@ -2389,7 +2422,13 @@ function replyToOwnPostComment(postId, commentIdx) {
   const replyText = `Fede (@${authorName}): ${replyBody}`;
   post.comments.push(replyText);
   ig.repliedOwnComments[key] = true;
-  gameState.stats.social = clampVal((gameState.stats.social || 0) + 1, 0, 100);
+  if (!gameState.flags) gameState.flags = {};
+  if (!gameState.flags.igDailyStats) gameState.flags.igDailyStats = {};
+  const rKey = `comment_${gameState.day}`;
+  if ((gameState.flags.igDailyStats[rKey] || 0) < 2) {
+    gameState.flags.igDailyStats[rKey] = (gameState.flags.igDailyStats[rKey] || 0) + 1;
+    gameState.stats.social = clampVal((gameState.stats.social || 0) + 1, 0, 100);
+  }
   const nameToId = { Gonza: 'gonza', Cami: 'cami', Lucas: 'lucas', Marcos: 'marcos', 'Don Tito': 'barbero', Nico: 'coach' };
   const targetId = nameToId[authorName];
   if (targetId && gameState.relationships[targetId]) {
@@ -2424,35 +2463,48 @@ function submitSpicyCommentReply(postId, commentIdx, mode) {
   if (!chosen) return;
   post.comments.push(`Fede (@${authorName}): ${chosen}`);
 
+  if (!gameState.flags) gameState.flags = {};
+  if (!gameState.flags.igDailyStats) gameState.flags.igDailyStats = {};
+  const spKey = `spicy_${gameState.day}`;
+  const canGainSpicy = (gameState.flags.igDailyStats[spKey] || 0) < 1;
+
   if (mode === 'humor') {
-    gameState.stats.confianza = clampVal((gameState.stats.confianza || 0) + 3, 0, 100);
-    gameState.stats.social = clampVal((gameState.stats.social || 0) + 2, 0, 100);
+    if (canGainSpicy) {
+      gameState.flags.igDailyStats[spKey] = 1;
+      gameState.stats.confianza = clampVal((gameState.stats.confianza || 0) + 1, 0, 100);
+      gameState.stats.social = clampVal((gameState.stats.social || 0) + 1, 0, 100);
+    }
     if (gameState.relationships?.gonza) {
       gameState.relationships.gonza.affinity = clampVal((gameState.relationships.gonza.affinity || 0) + 2, -50, 100);
     }
     if (spicy.harshCamiPenalty?.humor && gameState.relationships?.cami) {
       gameState.relationships.cami.affinity = clampVal((gameState.relationships.cami.affinity || 0) - 3, -50, 100);
       gameState.relationships.cami.trust = clampVal((gameState.relationships.cami.trust || 0) - 2, 0, 100);
-      showInlineToast('🔥 Humor negro picante: +3 Confianza, +2 Social, pero a Cami no le cayó bien (-3 Afinidad).');
+      showInlineToast(canGainSpicy ? '🔥 Humor negro picante: +1 Confianza, +1 Social, pero a Cami no le cayó bien (-3 Afinidad).' : '🔥 Humor negro picante (límite diario de stats), pero a Cami no le cayó bien (-3 Afinidad).');
     } else {
-      showInlineToast('🔥 La clavaste al ángulo con humor negro (+3 Confianza, +2 Social).');
+      showInlineToast(canGainSpicy ? '🔥 La clavaste al ángulo con humor negro (+1 Confianza, +1 Social).' : '🔥 La clavaste al ángulo con humor negro.');
     }
   } else if (mode === 'engage') {
-    gameState.stats.confianza = clampVal((gameState.stats.confianza || 0) + 2, 0, 100);
-    gameState.stats.social = clampVal((gameState.stats.social || 0) + 1, 0, 100);
+    if (canGainSpicy) {
+      gameState.flags.igDailyStats[spKey] = 1;
+      gameState.stats.confianza = clampVal((gameState.stats.confianza || 0) + 1, 0, 100);
+    }
     gameState.energy = clampVal((gameState.energy || 0) - 2, 0, getMaxEnergy(gameState));
     if (gameState.relationships?.santi && spicy.actorId === 'santi') {
       gameState.relationships.santi.affinity = clampVal((gameState.relationships.santi.affinity || 0) - 3, -50, 100);
     }
-    showInlineToast('⚡ Te plantaste directo (+2 Confianza, +1 Social, -2 Energía).');
+    showInlineToast(canGainSpicy ? '⚡ Te plantaste directo (+1 Confianza, -2 Energía).' : '⚡ Te plantaste directo (-2 Energía).');
   } else if (mode === 'calm') {
-    gameState.stats.confianza = clampVal((gameState.stats.confianza || 0) + 2, 0, 100);
-    gameState.stats.constancia = clampVal((gameState.stats.constancia || 0) + 2, 0, 100);
+    if (canGainSpicy) {
+      gameState.flags.igDailyStats[spKey] = 1;
+      gameState.stats.confianza = clampVal((gameState.stats.confianza || 0) + 1, 0, 100);
+      gameState.stats.constancia = clampVal((gameState.stats.constancia || 0) + 1, 0, 100);
+    }
     if (gameState.relationships?.cami) {
       gameState.relationships.cami.trust = clampVal((gameState.relationships.cami.trust || 0) + 2, 0, 100);
       gameState.relationships.cami.affinity = clampVal((gameState.relationships.cami.affinity || 0) + 1, -50, 100);
     }
-    showInlineToast('🧊 Respuesta con altura (+2 Confianza, +2 Constancia, +2 Respeto de Cami).');
+    showInlineToast(canGainSpicy ? '🧊 Respuesta con altura (+1 Confianza, +1 Constancia, +2 Respeto de Cami).' : '🧊 Respuesta con altura (+2 Respeto de Cami).');
   }
 
   const clap = spicy.clapback?.[mode];
@@ -3895,8 +3947,15 @@ function openStatsModal() {
 }
 
 function closeModal(id) {
+  if (id === 'minigame-modal' && typeof closeMinigame === 'function') {
+    closeMinigame();
+    return;
+  }
   AudioFX.click();
   document.getElementById(id).classList.remove('active');
+  if (typeof flushPendingSecret100Scene === 'function' && !document.getElementById('title-screen')?.classList.contains('active')) {
+    flushPendingSecret100Scene();
+  }
 }
 
 function openResetConfirmModal() {

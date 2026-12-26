@@ -346,7 +346,8 @@ function renderFedeSVG(app, pose = 'idle', phys = (typeof gameState !== 'undefin
   const hairKey = resolveFedeHairKey(app, stage);
   const hasWatch = !!(app && app.accessory === 'watch');
   const shoeUrl = `/assets/images/fede_${meta.prefix}_shoes_${shoeKey}.webp`;
-  const bodyUrl = `/assets/images/fede_${meta.prefix}_body_${clothingKey}.webp`;
+  const bodyVer = (stage === 'relleno' && (clothingKey === 'stained_tee' || clothingKey === 'clean_tee')) ? '?v=2' : '';
+  const bodyUrl = `/assets/images/fede_${meta.prefix}_body_${clothingKey}.webp${bodyVer}`;
   const headUrl = `/assets/images/fede_${meta.prefix}_head_${hairKey}.webp`;
   const watchUrl = `/assets/images/fede_${meta.prefix}_watch.webp`;
   const { beardUrl, glassesUrl } = getFedeFacialLayerUrls(stage, app);

@@ -121,7 +121,7 @@ function createDefaultState() {
     clockMinutes: DAY_START_MINUTES,
     location: 'casa',
     unlockedLocations: ['casa', 'bano'],
-    money: 180,
+    money: typeof ECONOMY_CONFIG !== 'undefined' ? ECONOMY_CONFIG.STARTING_MONEY : 85,
     energy: 65,
     phase: 'INTRO',
     selectedOption: null,
@@ -175,7 +175,7 @@ function createDefaultState() {
     amazonWishlist: [],
     promoGroupReplies: {},
     foodStock: { ingredients: 0, snacks: 0 },
-    dailyActivityUses: { home: {}, bathroom: {} },
+    dailyActivityUses: { home: {}, bathroom: {}, jobs: {} },
     inventory: [
       'stained_tee_item',
       'worn_sneakers_item',
@@ -197,68 +197,68 @@ function createDefaultState() {
     },
     relationships: {
       cami: {
-        affinity: 2,
-        trust: 18,
+        affinity: -2,
+        trust: 10,
         suspicion: 0,
-        status: 'Conocidos',
+        status: 'Distante',
         lastInteractionDay: null,
         lastLocation: null,
-        opinion: 'Te recuerda del colegio, pero espera hechos antes de volver a engancharse.',
+        opinion: 'Diez años sin hablar. No regala nada: espera hechos, no palabras.',
         memories: []
       },
       gonza: {
-        affinity: 35,
-        trust: 45,
+        affinity: 18,
+        trust: 28,
         suspicion: 0,
-        status: 'Amistad',
+        status: 'Conocidos',
         lastInteractionDay: null,
         lastLocation: null,
-        opinion: 'Quiere verte bien y le gustaría que vuelvas a salir.',
+        opinion: 'Todavía te contesta bien, pero se cansó de tus excusas.',
         memories: []
       },
       lucas: {
-        affinity: 22,
-        trust: 30,
+        affinity: 8,
+        trust: 16,
         suspicion: 0,
-        status: 'Conocidos',
+        status: 'Distante',
         lastInteractionDay: null,
         lastLocation: null,
-        opinion: 'Tranquilo, espera charlar sin presiones.',
+        opinion: 'En diez años cada uno hizo su vida. Si aparecés, demostralo.',
         memories: []
       },
       marcos: {
-        affinity: 12,
-        trust: 20,
+        affinity: 0,
+        trust: 10,
         suspicion: 0,
-        status: 'Conocidos',
+        status: 'Distante',
         lastInteractionDay: null,
         lastLocation: null,
-        opinion: 'Observa si seguís igual que antes.',
+        opinion: 'Escéptico total: cree que seguís en la misma de siempre.',
         memories: []
       },
       barbero: {
-        affinity: 18,
-        trust: 25,
+        affinity: 6,
+        trust: 15,
         suspicion: 0,
         status: 'Conocidos',
         lastInteractionDay: null,
         lastLocation: null,
-        opinion: 'Sabe que podés dar un giro enorme con buen corte.',
+        opinion: 'Te atiende bien si te dejás ayudar, pero sin favoritismos.',
         memories: []
       },
       coach: {
-        affinity: 15,
-        trust: 20,
+        affinity: 5,
+        trust: 12,
         suspicion: 0,
         status: 'Conocidos',
         lastInteractionDay: null,
         lastLocation: null,
-        opinion: 'Valora la constancia por encima del peso inicial.',
+        opinion: 'No regala aplausos. Solo respeta a quien vuelve semana tras semana.',
         memories: []
       },
       mama: {
-        affinity: 45,
-        trust: 65,
+        affinity: 38,
+        trust: 58,
         suspicion: 0,
         status: 'Familia',
         lastInteractionDay: null,
@@ -267,8 +267,8 @@ function createDefaultState() {
         memories: []
       },
       papa: {
-        affinity: 35,
-        trust: 50,
+        affinity: 25,
+        trust: 42,
         suspicion: 0,
         status: 'Familia',
         lastInteractionDay: null,
@@ -277,8 +277,8 @@ function createDefaultState() {
         memories: []
       },
       santi: {
-        affinity: -10,
-        trust: 10,
+        affinity: -18,
+        trust: 5,
         suspicion: 0,
         status: 'Rival',
         lastInteractionDay: null,
@@ -420,8 +420,15 @@ function migrateSaveObject(raw) {
       snacks: Number.isFinite(raw.foodStock?.snacks) ? Math.max(0, Math.floor(raw.foodStock.snacks)) : 0
     },
     dailyActivityUses: raw.dailyActivityUses && typeof raw.dailyActivityUses === 'object'
-      ? { home: { ...(raw.dailyActivityUses.home || {}) }, bathroom: { ...(raw.dailyActivityUses.bathroom || {}) } }
-      : { home: {}, bathroom: {} },
+      ? {
+          home: { ...(raw.dailyActivityUses.home || {}) },
+          bathroom: { ...(raw.dailyActivityUses.bathroom || {}) },
+          jobs: { ...(raw.dailyActivityUses.jobs || {}) },
+          ...(Number.isFinite(raw.dailyActivityUses.gym) ? { gym: raw.dailyActivityUses.gym } : {}),
+          ...(Number.isFinite(raw.dailyActivityUses.parkRun) ? { parkRun: raw.dailyActivityUses.parkRun } : {}),
+          ...(Number.isFinite(raw.dailyActivityUses.canchita) ? { canchita: raw.dailyActivityUses.canchita } : {})
+        }
+      : { home: {}, bathroom: {}, jobs: {} },
     inventory: Array.isArray(raw.inventory)
       ? Array.from(new Set([
           'stained_tee_item',

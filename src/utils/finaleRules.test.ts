@@ -147,8 +147,8 @@ describe('FinaleRules — dynamic copy, duel header & WhatsApp timeline', () => 
       baseScene: { label: '14 / 17 • El beso', speaker: 'Día 30', cls: 'cami', text: 'Diez años después, era hoy.' },
       romanceOutcome: blocked
     });
-    assert.equal(p14.label, '14 / 17 • Paso a paso');
-    assert.match(p14.text, /paso a paso/i);
+    assert.equal(p14.label, '14 / 17 • Sin vueltas');
+    assert.match(p14.text, /ni ahí un beso/i);
   });
 
   it('returns MARCADOR PARCIAL when duel is incomplete and MARCADOR FINAL when played', () => {
@@ -291,7 +291,7 @@ describe('AI Finale personalization — fingerprinting, validation & prompt rule
   it('maps all 4 Santi duel panels to dedicated action illustrations', () => {
     assert.match(FinaleRules.resolveDuelRoundPlate(5), /duel_r1_vasos/);
     assert.match(FinaleRules.resolveDuelRoundPlate(6), /duel_r2_pulso/);
-    assert.match(FinaleRules.resolveDuelRoundPlate(7), /duel_r3_desempate/);
+    assert.match(FinaleRules.resolveDuelRoundPlate(7), /duel_r3_brindis/);
     assert.match(FinaleRules.resolveDuelRoundPlate(8), /duel_p9_patio_clean/);
   });
 });

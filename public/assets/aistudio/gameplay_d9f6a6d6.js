@@ -388,11 +388,16 @@ function openContextualEventModal(ev) {
   document.getElementById('ev-story-text').innerText = ev.getStory();
 
   const choicesBox = document.getElementById('ev-choices-box');
-  choicesBox.innerHTML = ev.choices.map((c, idx) => `
-    <button class="choice-card ${c.styleClass || 'choice-a'}" style="width:100%; padding:8px;" onclick="resolveContextualEventChoice('${ev.id}', ${idx})">
-      <div class="choice-label">${c.label}</div>
-    </button>
-  `).join('');
+  choicesBox.innerHTML = ev.choices.map((c, idx) => {
+    const cost = Number(c.moneyCost || 0);
+    const cantAfford = cost > 0 && gameState.money < cost;
+    const shortNote = cantAfford ? ` <span style="display:inline-block;margin-left:4px;font-size:10px;color:#b91c1c;">(Te faltan $${cost - gameState.money})</span>` : '';
+    return `
+      <button class="choice-card ${c.styleClass || 'choice-a'}" style="width:100%; padding:8px;${cantAfford ? 'opacity:0.55;cursor:not-allowed;' : ''}" ${cantAfford ? 'disabled' : ''} onclick="resolveContextualEventChoice('${ev.id}', ${idx})">
+        <div class="choice-label">${c.label}${shortNote}</div>
+      </button>
+    `;
+  }).join('');
 
   document.getElementById('event-modal').classList.add('active');
 }
@@ -468,14 +473,14 @@ function getEpisodeActionDuration(ep, option, choice) {
 /* ============================================================================
    11. HITOS Y EVOLUCIÓN REAL
    ============================================================================ */
-function getStageInfo(glow) {
-  if (glow < 15) return { num: 1, label: "ETAPA 1: MODO CUEVA" };
-  if (glow < 30) return { num: 2, label: "ETAPA 2: PRIMER CAMBIO" };
-  if (glow < 45) return { num: 3, label: "ETAPA 3: EN MARCHA" };
-  if (glow < 60) return { num: 4, label: "ETAPA 4: TRANSFORMACIÓN VISIBLE" };
-  if (glow < 75) return { num: 5, label: "ETAPA 5: NUEVA VERSIÓN" };
-  if (glow < 90) return { num: 6, label: "ETAPA 6: VERSIÓN FINAL" };
-  return { num: 7, label: "ETAPA MÁXIMA: LISTO PARA TODO" };
+function getStageInfo(glow, state = (typeof gameState !== 'undefined' ? gameState : null)) {
+  const stage = (state && typeof getFedeVisualStage === 'function')
+    ? getFedeVisualStage(state.appearance, state.physique)
+    : (glow < 30 ? 'inicio' : (glow < 55 ? 'relleno' : (glow < 80 ? 'intermedio' : 'glow_up')));
+  if (stage === 'inicio') return { num: 1, key: 'inicio', label: 'ETAPA 1: MODO CUEVA (INICIO)' };
+  if (stage === 'relleno') return { num: 2, key: 'relleno', label: 'ETAPA 2: EN TRANSICIÓN (RELLENO)' };
+  if (stage === 'intermedio') return { num: 3, key: 'intermedio', label: 'ETAPA 3: EN FORMA' };
+  return { num: 4, key: 'glow_up', label: 'ETAPA 4: GLOW UP' };
 }
 
 function deriveRelationshipStatus(npcId, affinity, trust) {
@@ -541,47 +546,52 @@ function calculateRealGlowUp(state = gameState) {
   const app = state.appearance || INITIAL_APPEARANCE;
   const room = state.roomState || INITIAL_ROOM_STATE;
 
-  const fatLoss = clampVal(((95 - (p.bodyFat ?? 95)) / 55) * 14, 0, 14);
-  const muscle = clampVal(((p.muscleMass ?? 0) / 55) * 7, 0, 7);
-  const strength = clampVal((((p.strength ?? 28) - 28) / 38) * 5, 0, 5);
-  const endurance = clampVal((((p.endurance ?? 14) - 14) / 38) * 4, 0, 4);
-  const posture = clampVal((((p.postureScore ?? 12) - 12) / 48) * 3, 0, 3);
+  // 1) Físico real — 55% (núcleo del Glow Up)
+  const fatLoss = clampVal(((95 - (p.bodyFat ?? 95)) / 55) * 24, 0, 24);
+  const muscle = clampVal(((p.muscleMass ?? 0) / 52) * 14, 0, 14);
+  const strength = clampVal((((p.strength ?? 28) - 28) / 44) * 7, 0, 7);
+  const endurance = clampVal((((p.endurance ?? 14) - 14) / 42) * 5, 0, 5);
+  const posture = clampVal((((p.postureScore ?? 12) - 12) / 43) * 5, 0, 5);
   const physScore = fatLoss + muscle + strength + endurance + posture;
 
+  // 2) Hábitos y mente — 25% (tope en ~82/100 para que el 100% sea difícil pero alcanzable)
   const statsScore =
-    clampVal(((s.higiene ?? 18) - 18) / 72, 0, 1) * 7 +
-    clampVal(((s.estilo ?? 15) - 15) / 72, 0, 1) * 6.5 +
-    clampVal(((s.confianza ?? 16) - 16) / 72, 0, 1) * 6.5 +
-    clampVal(((s.social ?? 20) - 20) / 70, 0, 1) * 5.5 +
-    clampVal(((s.constancia ?? 14) - 14) / 72, 0, 1) * 5.5 +
-    clampVal(((s.intelecto ?? 18) - 18) / 70, 0, 1) * 4;
+    clampVal(((s.higiene ?? 18) - 18) / 64, 0, 1) * 5.0 +
+    clampVal(((s.estilo ?? 15) - 15) / 67, 0, 1) * 5.0 +
+    clampVal(((s.confianza ?? 16) - 16) / 66, 0, 1) * 4.5 +
+    clampVal(((s.constancia ?? 14) - 14) / 68, 0, 1) * 4.5 +
+    clampVal(((s.social ?? 20) - 20) / 62, 0, 1) * 3.5 +
+    clampVal(((s.intelecto ?? 18) - 18) / 64, 0, 1) * 2.5;
 
+  // 3) Presentación y entorno — 20%
   let presScore = 0;
   const cloth = app.clothingState || 'stained_tee';
-  if (cloth === 'reunion_outfit') presScore += 5.5;
-  else if (cloth === 'smart_jacket') presScore += 5;
-  else if (cloth === 'casual_shirt') presScore += 3.5;
-  else if (cloth === 'clean_tee') presScore += 2;
-  else presScore -= 4;
+  if (cloth === 'reunion_outfit') presScore += 7.5;
+  else if (cloth === 'smart_jacket') presScore += 6;
+  else if (cloth === 'casual_shirt') presScore += 4.5;
+  else if (cloth === 'clean_tee') presScore += 2.5;
 
-  presScore += (app.shoeState && app.shoeState !== 'worn_sneakers') ? 2 : -1;
-  presScore += (app.hairState && !['hippie_long', 'messy_greasy'].includes(app.hairState)) ? 2 : -1;
-  if (app.skinState === 'glow') presScore += 2;
+  if (app.shoeState && app.shoeState !== 'worn_sneakers') presScore += 2.5;
+  if (app.hairState && !['hippie_long', 'messy_greasy'].includes(app.hairState)) presScore += 2.5;
+  if (app.skinState === 'glow') presScore += 2.5;
   else if (app.skinState === 'clean') presScore += 1.5;
-  if (app.accessory === 'watch') presScore += 1;
+  if (app.accessory === 'watch') presScore += 1.5;
 
-  if ((room.roomCleanliness || 0) >= 2) presScore += 3;
-  else if ((room.roomCleanliness || 0) === 1) presScore += 1.5;
-  if (room.windowState === 'open') presScore += 1.5;
+  if ((room.roomCleanliness || 0) >= 2) presScore += 2.5;
+  else if ((room.roomCleanliness || 0) === 1) presScore += 1;
+  if (room.windowState === 'open') presScore += 1;
   if ((room.fliesLevel || 0) >= 3) presScore -= 2;
-  presScore += Math.min(3, (Number(state.dailyAppearanceBonus) || 0) * 0.2);
+  presScore += Math.min(1, (Number(state.dailyAppearanceBonus) || 0) * 0.08);
+  presScore = clampVal(presScore, 0, 20);
 
-  const hist = Array.isArray(state.history) ? state.history : [];
-  const histDeltaSum = hist.reduce((acc, h) => acc + Math.max(0, Number(h.glowDelta) || 0), 0);
-  const storyScore = clampVal(histDeltaSum * 0.26 + hist.length * 0.12, 0, 17);
+  const raw = Math.round(physScore + statsScore + presScore);
 
-  const raw = 10 + physScore + statsScore + presScore + storyScore;
-  return clampVal(Math.round(raw), 0, 100);
+  // Tope sincronizado con la etapa física real (la barra nunca contradice el cuerpo)
+  const stage = typeof getFedeVisualStage === 'function' ? getFedeVisualStage(app, p) : 'inicio';
+  if (stage === 'inicio') return clampVal(raw, 0, 29);
+  if (stage === 'relleno') return clampVal(raw, 30, 54);
+  if (stage === 'intermedio') return clampVal(raw, 55, 79);
+  return clampVal(raw, 80, 100);
 }
 
 function checkAndApplyMilestones() {
@@ -589,11 +599,12 @@ function checkAndApplyMilestones() {
 
   const thresholds = [
     { pct: 15, id: "m15", text: "⭐ HITO 15%: ¡Primeros pasos consolidados!" },
-    { pct: 30, id: "m30", text: "🔥 HITO 30%: ¡Presencia y constancia en alza!" },
-    { pct: 45, id: "m45", text: "⚡ HITO 45%: ¡El cambio empieza a notarse!" },
-    { pct: 60, id: "m60", text: "💎 HITO 60%: ¡Seguridad y estilo propios!" },
-    { pct: 75, id: "m75", text: "🚀 HITO 75%: ¡Transformación destacada!" },
-    { pct: 90, id: "m90", text: "👑 HITO 90%: ¡Versión plena alcanzada!" }
+    { pct: 30, id: "m30", text: "🔥 HITO 30%: ¡Etapa Relleno — el cambio ya se nota!" },
+    { pct: 50, id: "m50", text: "⚡ HITO 50%: ¡A un paso de entrar en forma!" },
+    { pct: 55, id: "m55", text: "💪 HITO 55%: ¡Etapa En Forma alcanzada!" },
+    { pct: 80, id: "m80", text: "👑 HITO 80%: ¡Glow Up real desbloqueado!" },
+    { pct: 95, id: "m95", text: "👑 HITO 95%+: ¡Versión plena y escena secreta desbloqueadas!" },
+    { pct: 100, id: "m100", text: "💯 100% PERFECCIÓN TOTAL: ¡Lo lograste al máximo!" }
   ];
 
   let triggered = null;
@@ -601,6 +612,14 @@ function checkAndApplyMilestones() {
     if (gameState.glowUp >= t.pct && !gameState.milestones.includes(t.id)) {
       gameState.milestones.push(t.id);
       triggered = t.text;
+    }
+  }
+  if (gameState.glowUp >= 95) {
+    if (!gameState.flags) gameState.flags = {};
+    if (!gameState.flags.secret100Unlocked) {
+      gameState.flags.secret100Unlocked = true;
+      gameState.flags.pendingSecret100Scene = true;
+      try { localStorage.setItem('fede_secret_100_unlocked', '1'); } catch (_) {}
     }
   }
 
@@ -741,6 +760,21 @@ function flushPendingBodyEvolutionCinematic() {
       evolutionStage: targetStage
     }
   );
+  return true;
+}
+
+function flushPendingSecret100Scene() {
+  if (!gameState?.flags?.pendingSecret100Scene) return false;
+  if (typeof openSecret100LegendScene !== 'function') return false;
+  if (gameState.phase === 'INTRO') return false;
+  const blockers = ['sleep-cinematic', 'blackout-cinematic', 'whatsapp-cinematic', 'compare-cinematic', 'admin-modal', 'phone-modal', 'closet-modal', 'stats-modal', 'minigame-modal'];
+  for (const id of blockers) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('active')) return false;
+  }
+  gameState.flags.pendingSecret100Scene = false;
+  if (typeof saveGame === 'function') saveGame();
+  openSecret100LegendScene();
   return true;
 }
 /* ============================================================================
@@ -1103,7 +1137,7 @@ function advanceToNextDayAfterSleep() {
   gameState.contactedToday = {};
   gameState.coffeeTodayCount = 0;
   gameState.dailyAppearanceBonus = 0;
-  gameState.dailyActivityUses = { home: {}, bathroom: {} };
+  gameState.dailyActivityUses = { home: {}, bathroom: {}, jobs: {} };
   const arrivedDeliveries = processPendingDeliveries();
 
   syncUnlockedLocationsByDay(gameState);
@@ -1121,7 +1155,8 @@ function advanceToNextDayAfterSleep() {
 
   gameState.energy = clampVal(gameState.energy + regen, 0, maxE);
   gameState.physique.fatigue = clampVal(fat - fatigueRelief, 0, 100);
-  gameState.physique.recovery = clampVal(rec + (gameState.roomState.roomCleanliness >= 2 ? 8 : 5), 0, 100);
+  const recGain = gameState.roomState.roomCleanliness >= 3 ? 3 : (gameState.roomState.roomCleanliness >= 2 ? 2 : 1);
+  gameState.physique.recovery = clampVal(rec + recGain, 0, 100);
   checkAndApplyMilestones();
 
   saveGame();
@@ -1336,103 +1371,676 @@ function performDailyActivity(scope, id) {
 }
 
 
-function doWorkJob(jobType) {
-  const waFreelanceBonus = jobType === 'freelance' ? (gameState.whatsappState?.waBoosts?.freelanceBonus || 0) : 0;
-  const jobs = {
-    freelance: { location: 'casa', pay: 45 + waFreelanceBonus, energy: gameState.roomState.decorations.includes('ergonomic_chair') ? 16 : 18, minutes: 120, fatigue: 5, msg: waFreelanceBonus > 0 ? `💻 Terminaste un encargo recomendado por Marcos (+$${45 + waFreelanceBonus}).` : '💻 Terminaste un trabajo desde la PC (+$45).', after(s) { s.stats.constancia = clampVal(s.stats.constancia + 2, 0, 100); if (waFreelanceBonus > 0 && s.whatsappState?.waBoosts) s.whatsappState.waBoosts.freelanceBonus = 0; } },
-    delivery: { location: 'parque', pay: 40, energy: 22, minutes: 150, fatigue: 8, msg: '🚲 Reparto/paseo completado (+$40, +3 Resistencia).', after(s) { s.physique.endurance = clampVal(s.physique.endurance + 3, 0, 100); s.physique.bodyFat = clampVal(s.physique.bodyFat - 2, 0, 100); } },
-    barista: { location: 'cafeteria', pay: 55, energy: 22, minutes: 240, fatigue: 7, msg: '☕ Turno en barra completado (+$55, +3 Social).', after(s) { s.stats.social = clampVal(s.stats.social + 3, 0, 100); } },
-    promo: { location: 'centro_comercial', pay: 75, energy: 24, minutes: 180, fatigue: 6, msg: '🛍️ Encargo comercial completado (+$75, +2 Confianza).', after(s) { s.stats.confianza = clampVal(s.stats.confianza + 2, 0, 100); } }
+function finishWorkJobWithTier(jobType, tier) {
+  const payout = calculateWorkPayout(jobType, tier, gameState);
+  if (!payout) return;
+  if (!gameState.dailyActivityUses) gameState.dailyActivityUses = { home: {}, bathroom: {}, jobs: {} };
+  if (!gameState.dailyActivityUses.jobs) gameState.dailyActivityUses.jobs = {};
+  if ((gameState.dailyActivityUses.jobs[jobType] || 0) >= 1) {
+    showInlineToast('Ya hiciste este turno laboral hoy.');
+    return;
+  }
+  if (!canSpendGameTime(payout.minutes, 'completar este trabajo')) return;
+  if (gameState.energy < payout.energyCost) {
+    showInlineToast(`Necesitás ${payout.energyCost} de energía para este trabajo.`);
+    return;
+  }
+
+  const tierLabels = { perfect: '🌟 RENDIMIENTO PERFECTO', great: '🔥 MUY BUEN TURNO', good: '👍 TURNO CUMPLIDO' };
+  const iconMap = { freelance: '💻', delivery: '🚲', barista: '☕', promo: '🛍️' };
+  const jobLabelMap = {
+    freelance: 'Trabajo desde PC',
+    delivery: 'Reparto / Paseo de perros',
+    barista: 'Turno barra cafetería',
+    promo: 'Encargo comercial'
   };
 
-  const job = jobs[jobType];
-  if (!job || actionLock) return;
-  if (gameState.location !== job.location) {
+  AudioFX.success();
+  spendGameTime(payout.minutes, 'completar este trabajo');
+  gameState.dailyActivityUses.jobs[jobType] = 1;
+  gameState.energy = clampVal(gameState.energy - payout.energyCost, 0, getMaxEnergy(gameState));
+  gameState.physique.fatigue = clampVal((gameState.physique.fatigue || 0) + payout.fatigue, 0, 100);
+  gameState.money += payout.totalPay;
+
+  if (jobType === 'freelance' && payout.waBonus > 0 && gameState.whatsappState?.waBoosts) {
+    gameState.whatsappState.waBoosts.freelanceBonus = 0;
+  }
+
+  const rewards = payout.statRewards || {};
+  if (rewards.constancia) gameState.stats.constancia = clampVal(gameState.stats.constancia + rewards.constancia, 0, 100);
+  if (rewards.intelecto) gameState.stats.intelecto = clampVal(gameState.stats.intelecto + rewards.intelecto, 0, 100);
+  if (rewards.social) gameState.stats.social = clampVal(gameState.stats.social + rewards.social, 0, 100);
+  if (rewards.confianza) gameState.stats.confianza = clampVal(gameState.stats.confianza + rewards.confianza, 0, 100);
+  if (rewards.endurance) gameState.physique.endurance = clampVal(gameState.physique.endurance + rewards.endurance, 0, 100);
+  if (rewards.bodyFatDelta) gameState.physique.bodyFat = clampVal(gameState.physique.bodyFat + rewards.bodyFatDelta, 0, 100);
+
+  const bonusParts = [];
+  if (payout.skillBonus > 0) bonusParts.push(`+$${payout.skillBonus} bono habilidad`);
+  if (payout.waBonus > 0) bonusParts.push(`+$${payout.waBonus} dato Marcos`);
+  const payBreakdown = bonusParts.length ? ` ($${payout.basePay} base + ${bonusParts.join(' + ')})` : '';
+  recordFinancialTransaction(`${jobLabelMap[jobType]}${payout.skillBonus > 0 ? ' (bono)' : ''}`, payout.totalPay, 'work');
+
+  checkAndApplyMilestones();
+  saveGame();
+  renderGame();
+  if (document.getElementById('world-modal').classList.contains('active')) {
+    switchWorldTab('activities');
+  }
+
+  const statBits = [];
+  if (rewards.constancia) statBits.push(`+${rewards.constancia} Constancia`);
+  if (rewards.intelecto) statBits.push(`+${rewards.intelecto} Intelecto`);
+  if (rewards.social) statBits.push(`+${rewards.social} Social`);
+  if (rewards.confianza) statBits.push(`+${rewards.confianza} Confianza`);
+  if (rewards.endurance) statBits.push(`+${rewards.endurance} Resistencia`);
+  if (rewards.bodyFatDelta) statBits.push(`${rewards.bodyFatDelta}% Grasa`);
+
+  const finalMsg = `${iconMap[jobType]} ${tierLabels[payout.tier]} • +$${payout.totalPay}${payBreakdown} • ${statBits.join(', ')} • ⏱️ ${formatDuration(payout.minutes)}.`;
+  if (['freelance', 'delivery', 'barista'].includes(jobType) && typeof playHomeActionAnimation === 'function' && !actionLock) {
+    const banners = {
+      freelance: '💻 Cerrando entrega freelance en la PC...',
+      delivery: '🚲 Terminando últimas cuadras de reparto...',
+      barista: '☕ Limpiando la cafetera tras la hora pico...'
+    };
+    playHomeActionAnimation(jobType, banners[jobType], 'sparkles', () => {
+      if (!checkAndTriggerContextualEvent()) showInlineToast(finalMsg);
+    });
+  } else if (!checkAndTriggerContextualEvent()) {
+    showInlineToast(finalMsg);
+  }
+}
+
+function doWorkJob(jobType) {
+  if (actionLock) return;
+  const spec = getWorkJobSpec(jobType, gameState);
+  if (!spec) return;
+  if (gameState.location !== spec.location) {
     showInlineToast('Este trabajo solo puede realizarse presencialmente en su lugar correspondiente.');
     return;
   }
-  if (gameState.energy < job.energy) {
-    showInlineToast(`Necesitás ${job.energy} de energía para este trabajo.`);
+  if (hasWorkedJobToday(jobType, gameState)) {
+    showInlineToast(`Ya hiciste tu turno de ${spec.shortLabel} hoy. Probá otro rubro o descansá.`);
     return;
   }
-  if (!canSpendGameTime(job.minutes, 'completar este trabajo')) return;
+  if (jobType === 'promo' && gameState.stats.estilo < 28 && gameState.stats.confianza < 28) {
+    showInlineToast('Requiere Estilo 28+ o Confianza 28+ para el puesto comercial.');
+    return;
+  }
+  if (gameState.energy < spec.energyCost) {
+    showInlineToast(`Necesitás ${spec.energyCost} de energía para este trabajo.`);
+    return;
+  }
+  if (!canSpendGameTime(spec.minutes, 'completar este trabajo')) return;
 
-  const finishJob = () => {
-    AudioFX.success();
-    spendGameTime(job.minutes, 'completar este trabajo');
-    gameState.energy = clampVal(gameState.energy - job.energy, 0, getMaxEnergy(gameState));
-    gameState.physique.fatigue = clampVal((gameState.physique.fatigue || 0) + (job.fatigue || 5), 0, 100);
-    gameState.money += job.pay;
-    recordFinancialTransaction(job.msg.replace(/\s*\([^)]*\)\.?$/, ''), job.pay, 'work');
-    job.after(gameState);
-    checkAndApplyMilestones();
-    saveGame();
-    renderGame();
-    if (document.getElementById('world-modal').classList.contains('active')) {
-      switchWorldTab('activities');
-    }
-    showInlineToast(`${job.msg} ⏱️ ${formatDuration(job.minutes)}. Ahora son las ${formatClock()}.`);
-  };
+  closeModal('world-modal');
+  openWorkMinigame(jobType);
+}
+
+function openWorkMinigame(jobType) {
+  cleanupGymListeners();
+  AudioFX.click();
+  const spec = getWorkJobSpec(jobType, gameState);
+  if (!spec) return;
 
   if (jobType === 'freelance') {
-    AudioFX.click();
-    playHomeActionAnimation('freelance', '💻 Trabajando desde la PC...', 'sparkles', finishJob);
-  } else if (jobType === 'delivery') {
-    AudioFX.click();
-    playHomeActionAnimation('delivery', '🚲 Repartiendo y paseando perros...', 'sparkles', finishJob);
-  } else if (jobType === 'barista') {
-    AudioFX.click();
-    playHomeActionAnimation('barista', '☕ Atendiendo la barra de la cafetería...', 'sparkles', finishJob);
-  } else {
-    finishJob();
+    const TOTAL_TIME = 14.0;
+    let streak = 0;
+    let timeLeft = TOTAL_TIME;
+    let finished = false;
+    let transitionLock = false;
+    let timerId = null;
+    let nextTimerId = null;
+    let board = createServerCircuitPuzzle();
+    let evalState = evaluateServerCircuit(board);
+
+    const cleanup = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (nextTimerId) { clearTimeout(nextTimerId); nextTimerId = null; }
+    };
+    activeMinigameCleanup = cleanup;
+
+    const finalize = () => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      activeMinigameCleanup = null;
+      const tier = evaluateServerStreakToTier(streak);
+      closeMinigame();
+      finishWorkJobWithTier('freelance', tier);
+    };
+
+    const getPipeSvgInner = (shape) => {
+      const pathD = shape === 'corner'
+        ? 'M40 0 L40 40 L80 40'
+        : (shape === 'tee' ? 'M40 0 L40 80 M40 40 L80 40' : 'M40 0 L40 80');
+      return `
+        <path class="mg-pipe-casing" d="${pathD}" fill="none" stroke-linecap="butt" stroke-linejoin="round" />
+        <path class="mg-pipe-core" d="${pathD}" fill="none" stroke-linecap="butt" stroke-linejoin="round" />
+        <circle class="mg-pipe-hub" cx="40" cy="40" r="7" />
+      `;
+    };
+
+    const syncBoardVisuals = () => {
+      const liveSet = new Set(evalState.energizedIndices);
+      const tileEls = document.querySelectorAll('#mg-pipe-grid .mg-pipe-btn');
+      tileEls.forEach((btn, idx) => {
+        const t = board.tiles[idx];
+        const isLive = liveSet.has(idx);
+        btn.classList.toggle('is-live', isLive);
+        btn.setAttribute('aria-pressed', isLive ? 'true' : 'false');
+        const svg = btn.querySelector('.mg-pipe-svg');
+        if (svg && t) {
+          svg.style.transform = `rotate(${(t.visualSteps || 0) * 90}deg)`;
+        }
+      });
+
+      const outPort = document.getElementById('mg-port-out');
+      const statusEl = document.getElementById('mg-server-state');
+      const rackEl = document.getElementById('mg-server-rack');
+      const streakEl = document.getElementById('mg-server-streak');
+      if (outPort) outPort.classList.toggle('is-online', evalState.connectedToOut);
+      if (rackEl) rackEl.classList.toggle('is-solved', evalState.connectedToOut);
+      if (streakEl) streakEl.textContent = String(streak);
+      if (statusEl) {
+        statusEl.textContent = evalState.connectedToOut ? 'EN LÍNEA · ¡CONECTADO!' : 'SIN CONEXIÓN';
+        statusEl.classList.toggle('is-online', evalState.connectedToOut);
+      }
+    };
+
+    const renderBoardShell = () => {
+      const inPortHTML = [0, 1, 2].map((r) => (
+        r === board.inRow
+          ? `<div class="mg-port-slot is-in is-online" aria-label="Entrada de datos fila ${r + 1}">⚡<span>IN</span></div>`
+          : `<div class="mg-port-slot is-empty" aria-hidden="true">·</div>`
+      )).join('');
+
+      const outPortHTML = [0, 1, 2].map((r) => (
+        r === board.outRow
+          ? `<div id="mg-port-out" class="mg-port-slot is-out ${evalState.connectedToOut ? 'is-online' : ''}" aria-label="Servidor salida fila ${r + 1}">☕<span>OUT</span></div>`
+          : `<div class="mg-port-slot is-empty" aria-hidden="true">·</div>`
+      )).join('');
+
+      const cellsHTML = board.tiles.map((t, idx) => (
+        `<button type="button" class="mg-pipe-btn" data-idx="${idx}" onclick="window.__mgServerTap(${idx})" aria-label="Rotar nodo ${idx + 1}">
+          <svg class="mg-pipe-svg" viewBox="0 0 80 80" style="transform: rotate(${(t.visualSteps || 0) * 90}deg)">
+            ${getPipeSvgInner(t.shape)}
+          </svg>
+        </button>`
+      )).join('');
+
+      const pct = Math.max(0, Math.min(100, (timeLeft / TOTAL_TIME) * 100));
+      document.getElementById('mg-title').textContent = `🔌 FLUJO EN RED ($${spec.minTotalPay}–$${spec.maxTotalPay})`;
+      document.getElementById('mg-body').innerHTML = `
+        <div class="mg-work-meta">
+          <span>Racha: <strong id="mg-server-streak">${streak}</strong> / 3 (Oro)</span>
+          <span id="mg-work-timer" class="mg-tabular">${timeLeft.toFixed(1)}s</span>
+        </div>
+        <div class="mg-timer-track"><div id="mg-timer-fill" class="mg-timer-fill" style="width:${pct}%"></div></div>
+        <div id="mg-server-rack" class="mg-server-rack">
+          <div class="mg-server-bar">
+            <span>SERVIDOR JAVA-NET</span>
+            <span id="mg-server-state" class="mg-server-state">SIN CONEXIÓN</span>
+          </div>
+          <div class="mg-rack-stage">
+            <div class="mg-port-col">${inPortHTML}</div>
+            <div id="mg-pipe-grid" class="mg-pipe-grid">${cellsHTML}</div>
+            <div class="mg-port-col">${outPortHTML}</div>
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:800;color:#475569;text-align:center;">
+          Tocá las fichas para girar el cable y llevar la señal de ⚡ IN hasta ☕ OUT.
+        </div>
+      `;
+      syncBoardVisuals();
+    };
+
+    window.__mgServerTap = (idx) => {
+      if (finished || transitionLock) return;
+      const result = rotateServerTile(board, idx);
+      if (!result) return;
+      board = result.board;
+      evalState = result.evaluation;
+      syncBoardVisuals();
+
+      if (evalState.connectedToOut) {
+        transitionLock = true;
+        streak += 1;
+        timeLeft = Math.min(TOTAL_TIME, timeLeft + 1.5);
+        AudioFX.success();
+        syncBoardVisuals();
+        nextTimerId = setTimeout(() => {
+          nextTimerId = null;
+          if (finished) return;
+          board = createServerCircuitPuzzle();
+          evalState = evaluateServerCircuit(board);
+          transitionLock = false;
+          renderBoardShell();
+        }, 300);
+      } else {
+        AudioFX.click();
+      }
+    };
+
+    renderBoardShell();
+    document.getElementById('minigame-modal').classList.add('active');
+    timerId = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 0.1);
+      const tEl = document.getElementById('mg-work-timer');
+      const fEl = document.getElementById('mg-timer-fill');
+      if (tEl) tEl.textContent = `${timeLeft.toFixed(1)}s`;
+      if (fEl) {
+        fEl.style.width = `${(timeLeft / TOTAL_TIME) * 100}%`;
+        fEl.classList.toggle('is-urgent', timeLeft <= 4.0);
+      }
+      if (timeLeft <= 0) finalize();
+    }, 100);
+    return;
   }
+
+  if (jobType === 'delivery') {
+    const blocks = [0, 1, 2, 3].map(() => {
+      const slots = ['🚧 Obra', 'Libre', '⭐ Propina'].sort(() => Math.random() - 0.5);
+      return slots;
+    });
+    let stepIdx = 0;
+    let score = 0;
+    let stepTime = 2.3;
+    let finished = false;
+    let timerId = null;
+
+    const cleanup = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    };
+    activeMinigameCleanup = cleanup;
+
+    const finalize = () => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      activeMinigameCleanup = null;
+      const tier = score >= 6 ? 'perfect' : (score >= 4 ? 'great' : 'good');
+      closeMinigame();
+      finishWorkJobWithTier('delivery', tier);
+    };
+
+    const renderBlock = () => {
+      const lanes = blocks[stepIdx];
+      if (!lanes) { finalize(); return; }
+      document.getElementById('mg-title').textContent = `🚲 RUTA EXPRESS ($${spec.minTotalPay}–$${spec.maxTotalPay})`;
+      document.getElementById('mg-body').innerHTML = `
+        <div class="mg-work-meta">
+          <span>Cuadra ${stepIdx + 1}/4 • Puntos: <strong>${score}</strong></span>
+          <span id="mg-work-timer">${stepTime.toFixed(1)}s</span>
+        </div>
+        <div class="mg-timer-track"><div id="mg-timer-fill" class="mg-timer-fill" style="width:${(stepTime / 2.3) * 100}%"></div></div>
+        <div style="font-size:11px;font-weight:800;color:#475569;">Elegí el carril con ⭐ Propina y esquivá la 🚧 Obra:</div>
+        <div class="mg-lane-grid">
+          ${lanes.map((tag, i) => `
+            <button type="button" class="mg-lane-btn ${tag.includes('⭐') ? 'is-tip' : (tag.includes('🚧') ? 'is-hazard' : '')}" onclick="window.__mgDeliveryPick(${i})">
+              <span class="mg-lane-dir">${i === 0 ? '⬅️ Izq' : (i === 1 ? '⬆️ Centro' : '➡️ Der')}</span>
+              <strong>${tag}</strong>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    };
+
+    window.__mgDeliveryPick = (laneIdx) => {
+      if (finished) return;
+      const lanes = blocks[stepIdx];
+      const tag = lanes ? lanes[laneIdx] : '';
+      if (tag.includes('⭐')) { score += 2; AudioFX.success(); }
+      else if (tag === 'Libre') { score += 1; AudioFX.click(); }
+      else { AudioFX.click(); }
+      stepIdx += 1;
+      stepTime = 2.3;
+      if (stepIdx >= blocks.length) finalize();
+      else renderBlock();
+    };
+
+    renderBlock();
+    document.getElementById('minigame-modal').classList.add('active');
+    timerId = setInterval(() => {
+      stepTime = Math.max(0, stepTime - 0.1);
+      const tEl = document.getElementById('mg-work-timer');
+      const fEl = document.getElementById('mg-timer-fill');
+      if (tEl) tEl.textContent = `${stepTime.toFixed(1)}s`;
+      if (fEl) fEl.style.width = `${(stepTime / 2.3) * 100}%`;
+      if (stepTime <= 0) {
+        stepIdx += 1;
+        stepTime = 2.3;
+        if (stepIdx >= blocks.length) finalize();
+        else renderBlock();
+      }
+    }, 100);
+    return;
+  }
+
+  if (jobType === 'barista') {
+    const MENU = [
+      { id: 'cortado', label: '☕ Cortado + 🥐 Medialuna' },
+      { id: 'espresso', label: '⚡ Espresso Doble' },
+      { id: 'flat', label: '🥛 Flat White Frío' },
+      { id: 'capu', label: '🍫 Capuchino + Tostado' },
+      { id: 'te', label: '🍋 Té Verde + Budín' }
+    ];
+    const orders = [...MENU].sort(() => Math.random() - 0.5).slice(0, 3);
+    let idx = 0;
+    let score = 0;
+    let timeLeft = 11.0;
+    let finished = false;
+    let timerId = null;
+
+    const cleanup = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    };
+    activeMinigameCleanup = cleanup;
+
+    const finalize = () => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      activeMinigameCleanup = null;
+      const tier = evaluateWorkScoreToTier(score, 3);
+      closeMinigame();
+      finishWorkJobWithTier('barista', tier);
+    };
+
+    const renderOrder = () => {
+      const target = orders[idx];
+      if (!target) { finalize(); return; }
+      const choices = [target, ...MENU.filter(m => m.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+      document.getElementById('mg-title').textContent = `☕ HORA PICO ($${spec.minTotalPay}–$${spec.maxTotalPay})`;
+      document.getElementById('mg-body').innerHTML = `
+        <div class="mg-work-meta">
+          <span>Cliente ${idx + 1}/3 • Perfectos: <strong>${score}</strong></span>
+          <span id="mg-work-timer">${timeLeft.toFixed(1)}s</span>
+        </div>
+        <div class="mg-timer-track"><div id="mg-timer-fill" class="mg-timer-fill" style="width:${(timeLeft / 11) * 100}%"></div></div>
+        <div class="mg-order-bubble">🗣️ “¡Hola! Me das <strong>${target.label}</strong>, porfa.”</div>
+        <div class="mg-barista-grid">
+          ${choices.map(ch => `<button type="button" class="mini-action-btn mg-choice-btn" onclick="window.__mgBaristaPick('${ch.id}')">${ch.label}</button>`).join('')}
+        </div>
+      `;
+    };
+
+    window.__mgBaristaPick = (pickedId) => {
+      if (finished) return;
+      const target = orders[idx];
+      if (target && pickedId === target.id) { score += 1; AudioFX.success(); }
+      else AudioFX.click();
+      idx += 1;
+      if (idx >= orders.length) finalize();
+      else renderOrder();
+    };
+
+    renderOrder();
+    document.getElementById('minigame-modal').classList.add('active');
+    timerId = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 0.1);
+      const tEl = document.getElementById('mg-work-timer');
+      const fEl = document.getElementById('mg-timer-fill');
+      if (tEl) tEl.textContent = `${timeLeft.toFixed(1)}s`;
+      if (fEl) fEl.style.width = `${(timeLeft / 11) * 100}%`;
+      if (timeLeft <= 0) finalize();
+    }, 100);
+    return;
+  }
+
+  // promo (Centro Comercial): Paso 1 timing de carisma + Paso 2 objeción comercial
+  let phase = 1;
+  let pos = 0;
+  let dir = 1;
+  let rafId = null;
+  let lastT = performance.now();
+  let hitSweetSpot = false;
+  const objections = [
+    {
+      q: 'CLIENTE: “Me gusta el producto, pero no sé si vale el precio...”',
+      opts: [
+        '“Si buscás algo que dure todo el año sin deformarse, te termina saliendo mucho más barato.”',
+        '“Y bueno, si te parece caro podés mirar otro local.”',
+        '“Llevátelo igual porque me pagan comisión.”'
+      ],
+      correct: 0
+    },
+    {
+      q: 'CLIENTE: “Estoy apurado, decime rápido por qué elegiría esta marca.”',
+      opts: [
+        '“Tiene cambio gratis por 30 días, calce probado y tela respirable: en 2 minutos lo probás.”',
+        '“Porque está de moda en redes.”',
+        '“No sabría decirte, recién arranco.”'
+      ],
+      correct: 0
+    }
+  ];
+  const obj = objections[Math.floor(Math.random() * objections.length)];
+
+  const cleanup = () => {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  };
+  activeMinigameCleanup = cleanup;
+
+  document.getElementById('mg-title').textContent = `🛍️ PITCH PERFECTO ($${spec.minTotalPay}–$${spec.maxTotalPay})`;
+  document.getElementById('mg-body').innerHTML = `
+    <div class="mg-work-meta"><span>Paso 1/2 • Acercamiento natural</span><span>Comisión máx: +$${spec.maxBonus}</span></div>
+    <p style="font-size:11.5px;font-weight:700;">Frená el medidor en la zona verde para entrar con seguridad:</p>
+    <div class="gym-meter-box">
+      <div id="promo-zone-label" style="font-size:11px;font-weight:900;text-align:center;">ZONA DE CARISMA</div>
+      <div class="gym-track"><div class="gym-sweetspot"></div><div class="gym-cursor" id="promo-cursor"></div></div>
+      <button type="button" class="main-btn" style="background:#10b981;color:#fff;" onclick="window.__mgPromoStop()">¡ABRIR CHARLA!</button>
+    </div>
+  `;
+  document.getElementById('minigame-modal').classList.add('active');
+
+  const tick = (now) => {
+    if (phase !== 1) return;
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    pos += dir * 136 * dt;
+    if (pos >= 92) { pos = 92; dir = -1; }
+    if (pos <= 0) { pos = 0; dir = 1; }
+    const cur = document.getElementById('promo-cursor');
+    const track = cur ? cur.parentElement : null;
+    if (cur && track) {
+      const maxTravel = Math.max(0, track.clientWidth - cur.offsetWidth);
+      if (maxTravel > 0) cur.style.transform = `translate3d(${(pos / 92) * maxTravel}px, 0, 0)`;
+    }
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+
+  window.__mgPromoStop = () => {
+    if (phase !== 1) return;
+    phase = 2;
+    cleanup();
+    hitSweetSpot = pos >= 33 && pos <= 65;
+    if (hitSweetSpot) AudioFX.success();
+    else AudioFX.click();
+
+    const shuffled = obj.opts.map((label, i) => ({ label, isCorrect: i === obj.correct })).sort(() => Math.random() - 0.5);
+    window.__mgPromoAnswer = (isCorrect) => {
+      activeMinigameCleanup = null;
+      const tier = evaluatePromoPitch(hitSweetSpot, isCorrect);
+      closeMinigame();
+      finishWorkJobWithTier('promo', tier);
+    };
+
+    document.getElementById('mg-body').innerHTML = `
+      <div class="mg-work-meta">
+        <span>Paso 2/2 • Respuesta clave</span>
+        <span>${hitSweetSpot ? '✅ Entrada limpia' : '⚠️ Entrada fría'}</span>
+      </div>
+      <div class="mg-order-bubble">${obj.q}</div>
+      <div class="mg-options-col">
+        ${shuffled.map(o => `<button type="button" class="mini-action-btn mg-choice-btn" onclick="window.__mgPromoAnswer(${o.isCorrect})">${o.label}</button>`).join('')}
+      </div>
+    `;
+  };
 }
 
 function doParkRun() {
   if (actionLock) return;
-  const duration = 60;
-  const highFatigue = (gameState.physique.fatigue || 0) >= 80;
-  const energyCost = highFatigue ? 12 : 10;
-  if (gameState.energy < energyCost) {
-    showInlineToast(`Necesitás ${energyCost} de energía para correr ahora${highFatigue ? ' (fatiga alta)' : ''}.`);
+  if (!gameState.dailyActivityUses) gameState.dailyActivityUses = { home: {}, bathroom: {}, jobs: {} };
+  if ((gameState.dailyActivityUses.parkRun || 0) >= 1) {
+    showInlineToast('Ya saliste a correr hoy. Descansá o elegí otra actividad.');
     return;
   }
-  if (!canSpendGameTime(duration, 'salir a correr')) return;
+  const preview = calculateParkRunRewards(0, gameState);
+  if (gameState.energy < preview.energyCost) {
+    showInlineToast(`Necesitás ${preview.energyCost} de energía para correr ahora${preview.highFatigue ? ' (fatiga alta)' : ''}.`);
+    return;
+  }
+  if (!canSpendGameTime(preview.duration, 'salir a correr')) return;
 
+  closeModal('world-modal');
+  openParkRunMinigame();
+}
+
+function openParkRunMinigame() {
+  cleanupGymListeners();
   AudioFX.click();
-  playHomeActionAnimation('parkRun', '🏃‍♂️ Corriendo por el parque...', 'sparkles', () => {
+  const preview = calculateParkRunRewards(0, gameState);
+
+  let tramo = 1;
+  let hits = 0;
+  let pos = 0;
+  let dir = 1;
+  let rafId = null;
+  let finishTimer = null;
+  let lastT = performance.now();
+  let locked = false;
+
+  const speeds = [115, 138, 160];
+
+  const cleanup = () => {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
+    if (gymKeyHandler) {
+      document.removeEventListener('keydown', gymKeyHandler);
+      gymKeyHandler = null;
+    }
+  };
+  activeMinigameCleanup = cleanup;
+
+  document.getElementById('mg-title').textContent = '🏃‍♂️ TROTE EN RITMO • PARQUE';
+  document.getElementById('mg-body').innerHTML = `
+    <div class="mg-work-meta">
+      <span id="park-tramo-label">Tramo 1/3 • 150m</span>
+      <span id="park-hits-label">Zancadas óptimas: 0/3</span>
+    </div>
+    <p style="font-size:11.5px;font-weight:700;">60 min (-${preview.energyCost}⚡) • Mantené la respiración clavando la zona verde 3 veces (Oro: +4 Resistencia, -3% Grasa).</p>
+    <div class="gym-meter-box">
+      <div id="park-zone-label" style="font-size:11px;font-weight:900;text-align:center;">RITMO AERÓBICO</div>
+      <div class="gym-track"><div class="gym-sweetspot"></div><div class="gym-cursor" id="park-cursor"></div></div>
+      <button type="button" id="park-stride-btn" class="main-btn" style="background:#0ea5e9;color:#fff;" onclick="window.__mgParkStride()">💨 ¡MANTENER RITMO! (Espacio)</button>
+    </div>
+  `;
+  document.getElementById('minigame-modal').classList.add('active');
+
+  const tick = (now) => {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    const speed = speeds[Math.min(speeds.length - 1, tramo - 1)];
+    pos += dir * speed * dt;
+    if (pos >= 92) { pos = 92; dir = -1; }
+    if (pos <= 0) { pos = 0; dir = 1; }
+    const cur = document.getElementById('park-cursor');
+    const track = cur ? cur.parentElement : null;
+    if (cur && track) {
+      const maxTravel = Math.max(0, track.clientWidth - cur.offsetWidth);
+      if (maxTravel > 0) cur.style.transform = `translate3d(${(pos / 92) * maxTravel}px, 0, 0)`;
+    }
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+
+  window.__mgParkStride = () => {
+    if (locked) return;
+    const inZone = pos >= 31 && pos <= 67;
+    if (inZone) { hits += 1; AudioFX.success(); }
+    else AudioFX.click();
+
+    const lbl = document.getElementById('park-zone-label');
+    const hitsEl = document.getElementById('park-hits-label');
+    if (hitsEl) hitsEl.textContent = `Zancadas óptimas: ${hits}/3`;
+    if (lbl) {
+      lbl.textContent = inZone ? '🔥 ¡ZANCADA LIMPIA!' : '💨 Un poco fuera de aire';
+      lbl.style.color = inZone ? '#34d399' : '#fde047';
+    }
+
+    if (tramo < 3) {
+      tramo += 1;
+      const trEl = document.getElementById('park-tramo-label');
+      if (trEl) trEl.textContent = `Tramo ${tramo}/3 • ${tramo === 2 ? '300m' : 'Sprint Final'}`;
+      return;
+    }
+
+    locked = true;
+    cleanup();
+    activeMinigameCleanup = null;
+
+    const btn = document.getElementById('park-stride-btn');
+    const rewards = calculateParkRunRewards(hits, gameState);
+    const medalTxt = rewards.tier === 'gold' ? '🥇 ¡RITMO ORO!' : (rewards.tier === 'silver' ? '🥈 ¡RITMO PLATA!' : '🥉 ¡COMPLETADO!');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = medalTxt;
+      btn.style.background = rewards.tier === 'gold' ? '#059669' : '#d97706';
+    }
+
+    finishTimer = setTimeout(() => {
+      finishTimer = null;
+      closeMinigame();
+      applyParkRunOutcome(rewards);
+    }, 520);
+  };
+
+  gymKeyHandler = (e) => {
+    if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
+      const modal = document.getElementById('minigame-modal');
+      if (!modal || !modal.classList.contains('active')) return;
+      e.preventDefault();
+      window.__mgParkStride();
+    }
+  };
+  document.addEventListener('keydown', gymKeyHandler);
+}
+
+function applyParkRunOutcome(rewards) {
+  if (!canSpendGameTime(rewards.duration, 'salir a correr')) return;
+  if (!gameState.dailyActivityUses) gameState.dailyActivityUses = { home: {}, bathroom: {}, jobs: {} };
+  if ((gameState.dailyActivityUses.parkRun || 0) >= 1) return;
+
+  playHomeActionAnimation('parkRun', '🏃‍♂️ Cerrando la vuelta por el parque...', 'sparkles', () => {
     AudioFX.success();
-    spendGameTime(duration, 'salir a correr');
-    const lucasBonus = hasLucasFriendPerk(gameState) ? 2 : 0;
-    const waPlans = gameState.whatsappState?.waPlans || {};
-    const completedLucasPlan = !!waPlans.lucas_park;
-    const recMitigation = Math.floor((gameState.physique.recovery || 45) / 35);
-    gameState.energy = clampVal(gameState.energy - energyCost, 0, getMaxEnergy(gameState));
-    gameState.physique.endurance = clampVal(gameState.physique.endurance + (highFatigue ? 4 : 5) + lucasBonus + (completedLucasPlan ? 3 : 0), 0, 100);
-    gameState.physique.bodyFat = clampVal(gameState.physique.bodyFat - 3, 0, 100);
-    gameState.physique.fatigue = clampVal((gameState.physique.fatigue || 0) + Math.max(4, 7 - recMitigation), 0, 100);
-    gameState.stats.constancia = clampVal(gameState.stats.constancia + 2 + (completedLucasPlan ? 2 : 0), 0, 100);
-    if (completedLucasPlan) {
-      delete waPlans.lucas_park;
+    spendGameTime(rewards.duration, 'salir a correr');
+    gameState.dailyActivityUses.parkRun = 1;
+    gameState.energy = clampVal(gameState.energy - rewards.energyCost, 0, getMaxEnergy(gameState));
+    gameState.physique.endurance = clampVal(gameState.physique.endurance + rewards.enduranceGain, 0, 100);
+    gameState.physique.bodyFat = clampVal(gameState.physique.bodyFat - rewards.bodyFatDrop, 0, 100);
+    gameState.physique.fatigue = clampVal((gameState.physique.fatigue || 0) + rewards.fatigueGain, 0, 100);
+    gameState.stats.constancia = clampVal(gameState.stats.constancia + rewards.constanciaGain, 0, 100);
+    if (rewards.completedLucasPlan && gameState.whatsappState?.waPlans) {
+      delete gameState.whatsappState.waPlans.lucas_park;
       if (gameState.relationships?.lucas) {
-        gameState.relationships.lucas.affinity = clampVal(gameState.relationships.lucas.affinity + 4, -50, 100);
-        gameState.relationships.lucas.trust = clampVal(gameState.relationships.lucas.trust + 3, 0, 100);
+        gameState.relationships.lucas.affinity = clampVal(gameState.relationships.lucas.affinity + 3, -50, 100);
+        gameState.relationships.lucas.trust = clampVal(gameState.relationships.lucas.trust + 2, 0, 100);
       }
     }
     checkAndApplyMilestones();
     saveGame();
     renderGame();
+    const medalIcon = rewards.tier === 'gold' ? '🥇' : (rewards.tier === 'silver' ? '🥈' : '🥉');
     if (!checkAndTriggerContextualEvent()) {
-      showInlineToast(completedLucasPlan
-        ? `🏃‍♂️ ¡Cumpliste el trote acordado con Lucas! (+3 Resistencia, +4 Afinidad). Energía Máx: ${getMaxEnergy(gameState)}.`
-        : (highFatigue
-          ? `🏃‍♂️ Trote completado con fatiga alta (-${energyCost}⚡). Descansá en casa para rendir mejor.`
-          : `🏃‍♂️ ¡Gran trote! Tu Energía Máx ahora es ${getMaxEnergy(gameState)}.`));
+      showInlineToast(rewards.completedLucasPlan
+        ? `${medalIcon} ¡Trote con Lucas cumplido! +${rewards.enduranceGain} Resistencia, -${rewards.bodyFatDrop}% Grasa, +3 Afinidad.`
+        : `${medalIcon} Trote terminado (+${rewards.enduranceGain} Resistencia, -${rewards.bodyFatDrop}% Grasa). Energía Máx: ${getMaxEnergy(gameState)}.`);
     }
   });
 }
 
-function doCafeRest(price = 15) {
+function doCafeRest(price = ECONOMY_CONFIG.CAFE_REST_PRICE) {
   if (actionLock) return;
   const duration = 45;
   if (gameState.coffeeTodayCount >= 2) {
@@ -1444,7 +2052,10 @@ function doCafeRest(price = 15) {
   const usedWaCoffee = price === 0 && !!waBoosts.freeCoffee;
   const camiHere = getPresentNPCs(gameState).includes('cami');
   const completedCamiPlan = !!waPlans.cami_cafe && camiHere;
-  if (gameState.money < price) return;
+  if (gameState.money < price) {
+    showInlineToast(`Te faltan $${price - gameState.money} para pedir el café.`);
+    return;
+  }
   if (!canSpendGameTime(duration, 'tomar un café')) return;
 
   const banner = camiHere ? '☕💛 Tomando un café con Cami...' : '☕ Disfrutando un café tranquilo...';
@@ -1457,6 +2068,10 @@ function doCafeRest(price = 15) {
     gameState.coffeeTodayCount += 1;
     gameState.energy = clampVal(gameState.energy + 12 + (usedWaCoffee ? 4 : 0), 0, getMaxEnergy(gameState));
     if (usedWaCoffee) waBoosts.freeCoffee = false;
+    if (camiHere) {
+      gameState.flags.camiMetAtCafe = true;
+      gameState.flags.camiStoppedGoingSameGym = false;
+    }
     if (completedCamiPlan) {
       delete waPlans.cami_cafe;
       gameState.flags.camiStoppedGoingSameGym = false;
@@ -1487,9 +2102,14 @@ function doCafeRest(price = 15) {
 
 function doCanchitaActivity() {
   if (actionLock) return;
+  if (!gameState.dailyActivityUses) gameState.dailyActivityUses = { home: {}, bathroom: {}, jobs: {} };
+  if ((gameState.dailyActivityUses.canchita || 0) >= 1) {
+    showInlineToast('Ya jugaste en la canchita hoy.');
+    return;
+  }
   const duration = 60;
   if (gameState.location !== 'canchita') return;
-  if (gameState.energy < 8) { showInlineToast('Necesitás 8 de energía para jugar.'); return; }
+  if (gameState.energy < 10) { showInlineToast('Necesitás 10 de energía para jugar.'); return; }
   if (!canSpendGameTime(duration, 'jugar en la canchita')) return;
 
   AudioFX.click();
@@ -1498,12 +2118,13 @@ function doCanchitaActivity() {
     spendGameTime(duration, 'jugar en la canchita');
     const waPlans = gameState.whatsappState?.waPlans || {};
     const completedGonzaPlan = !!waPlans.gonza_canchita;
-    gameState.energy = clampVal(gameState.energy - 8, 0, getMaxEnergy(gameState));
-    gameState.physique.fatigue = clampVal((gameState.physique.fatigue || 0) + 4, 0, 100);
-    gameState.stats.social = clampVal(gameState.stats.social + 4 + (completedGonzaPlan ? 3 : 0), 0, 100);
-    gameState.stats.confianza = clampVal(gameState.stats.confianza + 2 + (completedGonzaPlan ? 3 : 0), 0, 100);
-    gameState.relationships.gonza.affinity = clampVal(gameState.relationships.gonza.affinity + 2 + (completedGonzaPlan ? 5 : 0), -50, 100);
-    gameState.relationships.lucas.affinity = clampVal(gameState.relationships.lucas.affinity + 2, -50, 100);
+    gameState.dailyActivityUses.canchita = 1;
+    gameState.energy = clampVal(gameState.energy - 10, 0, getMaxEnergy(gameState));
+    gameState.physique.fatigue = clampVal((gameState.physique.fatigue || 0) + 5, 0, 100);
+    gameState.stats.social = clampVal(gameState.stats.social + 2 + (completedGonzaPlan ? 2 : 0), 0, 100);
+    gameState.stats.confianza = clampVal(gameState.stats.confianza + 1 + (completedGonzaPlan ? 2 : 0), 0, 100);
+    gameState.relationships.gonza.affinity = clampVal(gameState.relationships.gonza.affinity + 1 + (completedGonzaPlan ? 3 : 0), -50, 100);
+    gameState.relationships.lucas.affinity = clampVal(gameState.relationships.lucas.affinity + 1, -50, 100);
     if (completedGonzaPlan) {
       delete waPlans.gonza_canchita;
     }
@@ -1512,7 +2133,7 @@ function doCanchitaActivity() {
     renderGame();
     if (!checkAndTriggerContextualEvent()) {
       showInlineToast(completedGonzaPlan
-        ? '⚽ ¡Cumpliste el picadito pendiente con Gonza! (+5 Afinidad, +3 Social, +3 Confianza).'
+        ? '⚽ Cumpliste el picadito con Gonza (+3 Afinidad, +2 Social, +2 Confianza).'
         : '⚽ Un rato de fútbol y charla le vino bien a Fede.');
     }
   });
@@ -1530,7 +2151,7 @@ function doTreatFriendsOrCami() {
     showInlineToast('No hay amigos presentes en este turno para invitar.');
     return;
   }
-  const cost = 35;
+  const cost = ECONOMY_CONFIG.TREAT_FRIENDS_PRICE;
   const duration = 45;
   if (gameState.money < cost) {
     showInlineToast(`Te faltan $${cost - gameState.money} para invitar la ronda.`);
@@ -1739,7 +2360,13 @@ let gymStopLock = false;
 let gymFinishTimeout = null;
 let gymKeyHandler = null;
 
+let activeMinigameCleanup = null;
+
 function cleanupGymListeners() {
+  if (typeof activeMinigameCleanup === 'function') {
+    try { activeMinigameCleanup(); } catch (_) {}
+    activeMinigameCleanup = null;
+  }
   if (gymKeyHandler) {
     document.removeEventListener('keydown', gymKeyHandler);
     gymKeyHandler = null;
@@ -1764,6 +2391,11 @@ function updateGymCursorVisual() {
 }
 
 function openGymMinigame() {
+  if (!gameState.dailyActivityUses) gameState.dailyActivityUses = { home: {}, bathroom: {} };
+  if ((gameState.dailyActivityUses.gym || 0) >= 1) {
+    showInlineToast('Ya entrenaste en el gimnasio hoy. El cuerpo crece cuando descansa.');
+    return;
+  }
   const currentSlot = TIME_SLOTS[getTimeSlotIndex()] || 'Tarde';
   const shiftMismatch = getGymShiftMismatchMessage(currentSlot);
   if (shiftMismatch) {
@@ -1773,11 +2405,15 @@ function openGymMinigame() {
 
   const waGymBoost = !!gameState.whatsappState?.waBoosts?.gymPower;
   const vipPass = hasGymVipPass(gameState);
+  const entryFee = getGymSessionEntryFee(gameState);
   const fatigue = gameState.physique.fatigue || 0;
   const highFatigue = fatigue >= 75;
-  const baseCost = Math.max(4, (hasCoachFriendPerk(gameState) ? 9 : 12) - (waGymBoost ? 3 : 0) - (vipPass ? 2 : 0));
-  const cost = baseCost + (highFatigue ? 3 : 0);
+  const cost = getGymSessionEnergyCost(gameState);
   const duration = 90;
+  if (gameState.money < entryFee) {
+    showInlineToast(`El pase del gimnasio sale $${entryFee} y te faltan $${entryFee - gameState.money}. Trabajá o comprá el Pase Pro.`);
+    return;
+  }
   if (gameState.energy < cost) {
     showInlineToast(`Necesitás ${cost} de energía para entrenar${highFatigue ? ' (fatiga alta)' : ''}. Descansá o dormí en casa.`);
     return;
@@ -1789,9 +2425,10 @@ function openGymMinigame() {
   document.getElementById('mg-title').textContent = `💪 GIMNASIO • ${currentSlot.toUpperCase()}`;
   const fatigueBanner = highFatigue
     ? `<div style="background:#fef2f2;border:2px solid #dc2626;border-radius:8px;padding:6px;font-size:10.5px;font-weight:900;color:#991b1b;">⚠️ Fatiga acumulada (${fatigue}/100): esta serie gasta +3⚡ extra y rinde menos. Conviene descansar o dormir hoy.</div>`
-    : (vipPass ? `<div style="background:#ecfdf5;border:2px solid #059669;border-radius:8px;padding:5px;font-size:10.5px;font-weight:900;color:#065f46;">🎫 Pase Pro Hierro & Pulmón activo (-2⚡, -3 fatiga por serie).</div>` : '');
+    : (vipPass ? `<div style="background:#ecfdf5;border:2px solid #059669;border-radius:8px;padding:5px;font-size:10.5px;font-weight:900;color:#065f46;">🎫 Pase Pro Hierro & Pulmón activo ($0 entrada, -2⚡, -3 fatiga por serie).</div>` : '');
+  const feeTag = entryFee > 0 ? ` • Pase diario -$${entryFee}` : ' • Entrada $0';
   document.getElementById('mg-body').innerHTML = `
-    <p style="font-size:12px; font-weight:700;">Sesión de 90 min (-${cost}⚡) • Detené el cursor en la zona verde con el botón o apretando <strong>Espacio / Enter</strong>.</p>
+    <p style="font-size:12px; font-weight:700;">Sesión de 90 min (-${cost}⚡${feeTag}) • Detené el cursor en la zona verde con el botón o apretando <strong>Espacio / Enter</strong>.</p>
     ${fatigueBanner}
     <div class="gym-meter-box">
       <div id="gym-zone-label" style="font-size:11px; font-weight:900; text-align:center;">ZONA ÓPTIMA</div>
@@ -1842,15 +2479,27 @@ function stopGymRep() {
   cleanupGymListeners();
   if (!canSpendGameTime(90, 'terminar la sesión de gimnasio')) { closeMinigame(); return; }
 
+  if (!gameState.dailyActivityUses) gameState.dailyActivityUses = { home: {}, bathroom: {} };
+  if ((gameState.dailyActivityUses.gym || 0) >= 1) {
+    closeMinigame();
+    showInlineToast('Ya entrenaste en el gimnasio hoy. El cuerpo crece cuando descansa.');
+    return;
+  }
+
   const coachPerk = hasCoachFriendPerk(gameState);
   const waBoosts = gameState.whatsappState?.waBoosts || {};
   const waPlans = gameState.whatsappState?.waPlans || {};
   const waGymBoost = !!waBoosts.gymPower;
   const waGymPlan = !!waPlans.nico_gym;
   const vipPass = hasGymVipPass(gameState);
+  const entryFee = getGymSessionEntryFee(gameState);
   const highFatigue = (gameState.physique.fatigue || 0) >= 75;
-  const baseCost = Math.max(4, (coachPerk ? 9 : 12) - (waGymBoost ? 3 : 0) - (vipPass ? 2 : 0));
-  const cost = baseCost + (highFatigue ? 3 : 0);
+  const cost = getGymSessionEnergyCost(gameState);
+  if (gameState.money < entryFee) {
+    closeMinigame();
+    showInlineToast(`El pase del gimnasio sale $${entryFee} y te faltan $${entryFee - gameState.money}.`);
+    return;
+  }
   if (gameState.energy < cost) {
     closeMinigame();
     showInlineToast(`Necesitás ${cost} de energía para entrenar.`);
@@ -1860,29 +2509,35 @@ function stopGymRep() {
   const hitGood = gymCursorPos >= 33 && gymCursorPos <= 65;
   AudioFX.success();
 
-  const strBonus = (coachPerk ? 1 : 0) + (waGymBoost ? 2 : 0);
-  const muscleBonus = waGymBoost ? 2 : 0;
+  const strBonus = (coachPerk ? 1 : 0) + (waGymBoost ? 1 : 0);
+  const muscleBonus = waGymBoost ? 1 : 0;
   const supplementBonus = gameState.inventory.includes('creatine') ? 1 : 0;
   const fatiguePenalty = highFatigue ? 1 : 0;
-  const recMitigation = Math.floor((gameState.physique.recovery || 45) / 35);
-  const fatigueGain = Math.max(4, 10 - (coachPerk ? 1 : 0) - (vipPass ? 3 : 0) - recMitigation);
+  const recMitigation = Math.floor((gameState.physique.recovery || 45) / 40);
+  const fatigueGain = Math.max(6, 12 - (coachPerk ? 1 : 0) - (vipPass ? 2 : 0) - recMitigation);
 
   spendGameTime(90, 'entrenar en el gimnasio');
+  if (entryFee > 0) {
+    gameState.money = Math.max(0, gameState.money - entryFee);
+    recordFinancialTransaction(coachPerk ? 'Pase diario Gym (descuento Nico)' : 'Pase diario Gimnasio Hierro & Pulmón', -entryFee, 'gym');
+  }
+  gameState.dailyActivityUses.gym = 1;
   gameState.energy = clampVal(gameState.energy - cost, 0, getMaxEnergy(gameState));
-  gameState.physique.strength = clampVal(gameState.physique.strength + Math.max(2, (hitGood ? 7 : 4) + strBonus + supplementBonus - fatiguePenalty), 0, 100);
-  gameState.physique.muscleMass = clampVal(gameState.physique.muscleMass + Math.max(2, (hitGood ? 6 : 3) + muscleBonus - fatiguePenalty), 0, 100);
-  gameState.physique.shouldersDev = clampVal(gameState.physique.shouldersDev + (hitGood ? 6 : 3), 0, 100);
-  gameState.physique.armsDev = clampVal(gameState.physique.armsDev + (hitGood ? 6 : 3), 0, 100);
-  gameState.physique.endurance = clampVal(gameState.physique.endurance + (hitGood ? 5 : 2), 0, 100);
-  gameState.physique.bodyFat = clampVal(gameState.physique.bodyFat - (hitGood ? 3 : 1), 0, 100);
+  gameState.physique.strength = clampVal(gameState.physique.strength + Math.max(1, (hitGood ? 3 : 2) + strBonus + supplementBonus - fatiguePenalty), 0, 100);
+  gameState.physique.muscleMass = clampVal(gameState.physique.muscleMass + Math.max(1, (hitGood ? 3 : 1) + muscleBonus - fatiguePenalty), 0, 100);
+  gameState.physique.shouldersDev = clampVal(gameState.physique.shouldersDev + (hitGood ? 3 : 1), 0, 100);
+  gameState.physique.armsDev = clampVal(gameState.physique.armsDev + (hitGood ? 3 : 1), 0, 100);
+  gameState.physique.endurance = clampVal(gameState.physique.endurance + (hitGood ? 2 : 1), 0, 100);
+  gameState.physique.bodyFat = clampVal(gameState.physique.bodyFat - (hitGood ? 2 : 1), 0, 100);
   gameState.physique.fatigue = clampVal((gameState.physique.fatigue || 0) + fatigueGain, 0, 100);
+  gameState.stats.constancia = clampVal((gameState.stats.constancia || 0) + 1, 0, 100);
   gameState.flags.workoutStarted = true;
   if (waGymBoost) waBoosts.gymPower = false;
   if (waGymPlan) {
     delete waPlans.nico_gym;
     if (gameState.relationships?.coach) {
-      gameState.relationships.coach.trust = clampVal(gameState.relationships.coach.trust + 4, 0, 100);
-      gameState.relationships.coach.affinity = clampVal(gameState.relationships.coach.affinity + 3, -50, 100);
+      gameState.relationships.coach.trust = clampVal(gameState.relationships.coach.trust + 3, 0, 100);
+      gameState.relationships.coach.affinity = clampVal(gameState.relationships.coach.affinity + 2, -50, 100);
     }
   }
 
@@ -2236,6 +2891,7 @@ function replyToNPC(npcId, mode) {
     addNPCMemory(npcId, `Charlaron con buena onda en ${locName}.`, gameState);
   }
   if (npcId === 'cami' && gameState.location === 'cafeteria') {
+    gameState.flags.camiMetAtCafe = true;
     gameState.flags.camiStoppedGoingSameGym = false;
   }
   checkAndApplyMilestones();
@@ -2393,7 +3049,7 @@ function getDay30CamiChemistry(state = gameState) {
   if (state.flags.messagedCamiEarly) score += 4;
   if (state.flags.confirmedAsadoInGroup) score += 3;
   if (state.flags.preparedDay30Moment) score += 4;
-  else if (state.glowUp >= 60 && s.confianza >= 40) score += 4;
+  else if (state.glowUp >= 55 && s.confianza >= 40) score += 4;
 
   const duelState = state.flags.santiDuel;
   if (state.flags.day30DramaOutcome === 'witty' || state.flags.day30DramaOutcome === 'sharp') {
@@ -2428,10 +3084,10 @@ function getDay30CamiChemistry(state = gameState) {
   if (['hippie_long', 'messy_greasy'].includes(state.appearance.hairState) && !state.flags.haircutStyle) score -= 8;
   if (s.higiene < 38) score -= 12;
   if (rel.affinity < 18) score -= 12;
-  if (state.glowUp < 50) score -= 10;
+  if (state.glowUp < 45) score -= 10;
   if (s.confianza < 35) score -= 8;
   if (s.estilo < 34) score -= 8;
-  if ((state.relationships?.santi?.affinity || 0) < -10 && state.glowUp < 55) score -= 4;
+  if ((state.relationships?.santi?.affinity || 0) < -10 && state.glowUp < 52) score -= 4;
 
   return Math.round(score);
 }
@@ -2560,17 +3216,17 @@ function processDailyParentsAndSanti(day) {
     const thread = ensurePrivateThread('papa');
     const disciplined = gameState.money >= 130 || gameState.stats.constancia >= 30 || gameState.glowUp >= 35;
     if (disciplined) {
-      gameState.money += 45;
+      gameState.money += 30;
       gameState.stats.confianza = clampVal(gameState.stats.confianza + 3, 0, 100);
       gameState.stats.constancia = clampVal(gameState.stats.constancia + 2, 0, 100);
       gameState.relationships.papa.affinity = clampVal((gameState.relationships.papa.affinity || 0) + 2, -50, 100);
       if (typeof recordFinancialTransaction === 'function') {
-        recordFinancialTransaction('Transferencia de: Papá (apoyo rutina)', 45, 'transfer');
+        recordFinancialTransaction('Transferencia de: Papá (apoyo rutina)', 30, 'transfer');
       }
       if (typeof pushPhoneNotification === 'function') {
         pushPhoneNotification({
           app: 'bank', kind: 'bank', id: 'transfer', icon: '💸',
-          title: 'Transferencia de: Papá', body: '+$45 acreditados en tu Home Banking.',
+          title: 'Transferencia de: Papá', body: '+$30 acreditados en tu Home Banking.',
           time: typeof formatClock === 'function' ? formatClock() : ''
         });
       }
@@ -2578,8 +3234,8 @@ function processDailyParentsAndSanti(day) {
         sender: 'Papá', day,
         replyContext: 'papa_transfer',
         requiresReply: true,
-        text: 'Veo que te pusiste en serio con la rutina y las cuentas. Ahí te pasé $45 para que no aflojes (+3 Confianza, +2 Constancia).',
-        transferReceipt: { from: 'Papá', amount: 45 }
+        text: 'Veo que te pusiste en serio con la rutina y las cuentas. Ahí te pasé $30 para que no aflojes (+3 Confianza, +2 Constancia).',
+        transferReceipt: { from: 'Papá', amount: 30 }
       }, 'papa');
     } else {
       gameState.stats.confianza = clampVal(gameState.stats.confianza - 2, 0, 100);
@@ -2647,16 +3303,16 @@ function processDailyParentsAndSanti(day) {
   if (day >= 18 && !se.papaProudSecret && (gameState.glowUp || 0) >= 58 && gameState.roomState.roomCleanliness >= 2 && (gameState.stats.constancia || 0) >= 40) {
     se.papaProudSecret = true;
     const pThread = ensurePrivateThread('papa');
-    gameState.money += 80;
+    gameState.money += 50;
     gameState.stats.confianza = clampVal((gameState.stats.confianza || 0) + 5, 0, 100);
     gameState.relationships.papa.affinity = clampVal((gameState.relationships.papa.affinity || 0) + 5, -50, 100);
     if (typeof recordFinancialTransaction === 'function') {
-      recordFinancialTransaction('Transferencia de: Papá (apoyo extra)', 80, 'transfer');
+      recordFinancialTransaction('Transferencia de: Papá (apoyo extra)', 50, 'transfer');
     }
     if (typeof pushPhoneNotification === 'function') {
       pushPhoneNotification({
         app: 'bank', kind: 'bank', id: 'transfer', icon: '💸',
-        title: 'Transferencia de: Papá', body: '+$80 acreditados en tu Home Banking.',
+        title: 'Transferencia de: Papá', body: '+$50 acreditados en tu Home Banking.',
         time: typeof formatClock === 'function' ? formatClock() : ''
       });
     }
@@ -2665,7 +3321,7 @@ function processDailyParentsAndSanti(day) {
       replyContext: 'papa_proud',
       requiresReply: true,
       text: 'No soy de decir estas cosas seguido, Fede… pero te vi cambiar este mes sin andar presumiendo. Me hacés sentir orgulloso, pibe. Comprate algo bueno para el 30 (+5 Confianza).',
-      transferReceipt: { from: 'Papá', amount: 80 }
+      transferReceipt: { from: 'Papá', amount: 50 }
     }, 'papa');
   }
 
@@ -3647,12 +4303,24 @@ function showFinalResolution() {
     near_kiss: '⚡ Casi beso en la terraza + cita el sábado',
     tease: '😉 Cita pendiente con Cami esta semana',
     hug: '🤗 Vínculo cálido y sincero con Cami',
-    rejected: '😅 Cami pidió ir más despacio',
+    friends_honest: '🤝 Charla honesta en plan amigos — respeto mutuo',
+    bbq_dodge: '🥩 Prioridad asado — cero papelones',
+    rejected: '😅 Cami te frenó sin vueltas',
     group_night: '🍻 Noche centrada en los amigos',
     missed_chance: '😶 Te quedaste con ganas de hablarle más'
   };
 
   const stamps = [];
+  let secretUnlocked = false;
+  try { secretUnlocked = localStorage.getItem('fede_secret_100_unlocked') === '1'; } catch (_) {}
+  const canShowSecret = g >= 95 || gameState.flags?.secret100Unlocked || secretUnlocked;
+  if (canShowSecret) {
+    stamps.push(g >= 100 ? '👑 100% LEYENDA' : '👑 LEYENDA 95%+');
+  }
+  const secretBtn = document.getElementById('ending-secret100-btn');
+  if (secretBtn) {
+    secretBtn.style.display = canShowSecret ? 'flex' : 'none';
+  }
   if (kissOutcome === 'kiss') stamps.push('💋 Beso en la terraza');
   if (cleanRoom) stamps.push('🏠 Cuarto sin moscas');
   if (familyProud) stamps.push('🏡 Orgullo de Casa');

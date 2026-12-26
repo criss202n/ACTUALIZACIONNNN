@@ -3,7 +3,8 @@
    Puras ilustraciones reales a pantalla completa + duelo interactivo + drawer
    ============================================================================ */
 
-#comic-finale-viewer {
+#comic-finale-viewer,
+#secret-100-viewer {
   position: fixed;
   inset: 0;
   z-index: 98;
@@ -18,9 +19,32 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-#comic-finale-viewer.active {
+#secret-100-viewer {
+  z-index: 160;
+}
+
+#comic-finale-viewer.active,
+#secret-100-viewer.active {
   display: flex;
   animation: cfFadeIn 0.25s ease;
+}
+
+#secret-100-viewer .s100-badge {
+  background: linear-gradient(90deg, #fde047, #f59e0b);
+  color: #0f172a;
+  border-color: rgba(254, 240, 138, 0.85);
+  max-width: 260px;
+}
+
+#secret-100-viewer .cf-nav-btn.primary {
+  background: linear-gradient(90deg, #fde047, #f59e0b);
+  color: #0f172a;
+  border-color: #fde047;
+}
+
+#secret-100-viewer .cf-art,
+#secret-100-viewer .cf-layer-img {
+  object-position: center 22%;
 }
 
 @keyframes cfFadeIn {
@@ -187,7 +211,8 @@
   to { opacity: 1; transform: scale(1); }
 }
 
-.cf-art.is-motion-zoom-in {
+.cf-art.is-motion-zoom-in,
+.cf-layer-stack.is-motion-zoom-in {
   animation: cfMotionZoomIn 8s ease-out forwards;
 }
 
@@ -1656,7 +1681,8 @@
 }
 
 #game-shell:has(#ending-screen.active) #milestone-toast,
-#game-shell:has(#comic-finale-viewer.active) #milestone-toast {
+#game-shell:has(#comic-finale-viewer.active) #milestone-toast,
+body:has(#secret-100-viewer.active) #milestone-toast {
   display: none !important;
 }
 

@@ -69,7 +69,7 @@ const LOCATION_CATALOG = {
     travelEnergyCost: 5,
     travelMoneyCost: 0,
     storyOnly: false,
-    desc: 'Pesas, poleas y cardio. Abierto Mañana, Tarde y Noche.'
+    desc: 'Pesas, poleas y cardio ($12 por pase, $6 amigo de Nico o $0 con Pase Pro). Abierto Mañana, Tarde y Noche.'
   },
   parque: {
     id: 'parque',
@@ -129,10 +129,10 @@ const LOCATION_CATALOG = {
     unlockReason: 'Se habilita tras depurar el ropero de la vergüenza.',
     availableTimes: ['Mañana', 'Tarde'],
     travelEnergyCost: 5,
-    travelMoneyCost: 0,
+    travelMoneyCost: 5,
     hasPhysicalShop: true,
     storyOnly: false,
-    desc: 'Prendas de buen corte, calzado limpio y accesorios.'
+    desc: 'Prendas de buen corte, calzado limpio y accesorios (colectivo $5).'
   },
   cafeteria: {
     id: 'cafeteria',
@@ -154,10 +154,10 @@ const LOCATION_CATALOG = {
     unlockReason: 'Disponible en la segunda mitad de la campaña.',
     availableTimes: ['Tarde', 'Noche'],
     travelEnergyCost: 6,
-    travelMoneyCost: 5,
+    travelMoneyCost: 10,
     hasPhysicalShop: true,
     storyOnly: false,
-    desc: 'Paseo amplio, compras y encargos comerciales bien pagos.'
+    desc: 'Paseo amplio, compras y encargos comerciales bien pagos (viaje $10).'
   },
   colegio_reencuentro: {
     id: 'colegio_reencuentro',
@@ -872,13 +872,13 @@ const STARTER_ROOM_ITEMS = [
 ];
 
 const SHOP_CATALOG = [
-  { id: 'clean_tee_item', name: 'Remera Limpia Azul', cat: 'top', slot: 'clothingState', val: 'clean_tee', price: 35, styleBonus: 6, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Básica limpia que reemplaza la remera manchada.' },
-  { id: 'casual_shirt_item', name: 'Camisa Oscura Casual', cat: 'top', slot: 'clothingState', val: 'casual_shirt', price: 75, styleBonus: 12, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Corte prolijo para tardes en café o salidas.' },
-  { id: 'smart_jacket_item', name: 'Chaqueta Urbana', cat: 'top', slot: 'clothingState', val: 'smart_jacket', price: 115, styleBonus: 16, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Aporta estructura y presencia.' },
-  { id: 'reunion_gala_item', name: 'Conjunto Gala Reencuentro', cat: 'top', slot: 'clothingState', val: 'reunion_outfit', price: 165, styleBonus: 12, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Tu mejor conjunto para salidas clave y la gran noche del Día 30.' },
-  { id: 'clean_sneakers_item', name: 'Zapatillas Blancas', cat: 'shoes', slot: 'shoeState', val: 'clean_sneakers', price: 65, styleBonus: 10, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Limpias y versátiles.' },
-  { id: 'urban_boots_item', name: 'Botas Urbanas', cat: 'shoes', slot: 'shoeState', val: 'urban_boots', price: 95, styleBonus: 14, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Ideales para noches y el reencuentro.' },
-  { id: 'watch_item', name: 'Reloj Clásico', cat: 'accessory', slot: 'accessory', val: 'watch', price: 50, styleBonus: 8, amazonAvailable: true, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Detalle de muñeca con carácter.' },
+  { id: 'clean_tee_item', name: 'Remera Limpia Azul', cat: 'top', slot: 'clothingState', val: 'clean_tee', price: 45, styleBonus: 6, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Básica limpia que reemplaza la remera manchada.' },
+  { id: 'casual_shirt_item', name: 'Camisa Oscura Casual', cat: 'top', slot: 'clothingState', val: 'casual_shirt', price: 90, styleBonus: 12, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Corte prolijo para tardes en café o salidas.' },
+  { id: 'smart_jacket_item', name: 'Chaqueta Urbana', cat: 'top', slot: 'clothingState', val: 'smart_jacket', price: 140, styleBonus: 16, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Aporta estructura y presencia.' },
+  { id: 'reunion_gala_item', name: 'Conjunto Gala Reencuentro', cat: 'top', slot: 'clothingState', val: 'reunion_outfit', price: 210, styleBonus: 12, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Tu mejor conjunto para salidas clave y la gran noche del Día 30.' },
+  { id: 'clean_sneakers_item', name: 'Zapatillas Blancas', cat: 'shoes', slot: 'shoeState', val: 'clean_sneakers', price: 75, styleBonus: 10, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Limpias y versátiles.' },
+  { id: 'urban_boots_item', name: 'Botas Urbanas', cat: 'shoes', slot: 'shoeState', val: 'urban_boots', price: 115, styleBonus: 14, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Ideales para noches y el reencuentro.' },
+  { id: 'watch_item', name: 'Reloj Clásico', cat: 'accessory', slot: 'accessory', val: 'watch', price: 65, styleBonus: 8, amazonAvailable: true, locations: ['tienda_ropa', 'centro_comercial'], desc: 'Detalle de muñeca con carácter.' },
   { id: 'skincare_kit', name: 'Kit Cuidado Facial', cat: 'hygiene', slot: 'skin', val: 'clean', price: 40, styleBonus: 5, amazonAvailable: true, locations: ['tienda_personal', 'centro_comercial'], desc: 'Mejora higiene y reduce grasa/acné.' },
   { id: 'lamp_warm', name: 'Lámpara Cálida (Cuarto)', cat: 'room', slot: 'room_lamp', roomSlot: 'ambient_lamp', val: 'warm_cozy', price: 45, sellPrice: 24, styleBonus: 3, amazonAvailable: true, locations: ['tienda_suplementos', 'centro_comercial'], sprite: '/assets/images/room_warm_cozy.webp', desc: 'Iluminación cálida persistente en tu cuarto.' },
   { id: 'poster_promo', name: 'Póster Clásico (Cuarto)', cat: 'room', slot: 'room_poster', roomSlot: 'wall_art', val: 'poster_retro', price: 30, sellPrice: 16, styleBonus: 4, amazonAvailable: true, locations: ['tienda_suplementos', 'centro_comercial'], sprite: '/assets/images/room_poster_retro.webp', desc: 'Decora la pared de tu habitación.' },
@@ -901,12 +901,12 @@ const SHOP_CATALOG = [
   { id: 'lit_mirror', name: 'Espejo con Iluminación', cat: 'bathroom', slot: 'bath_item', val: 'lit_mirror', price: 55, styleBonus: 0, amazonAvailable: true, locations: ['tienda_personal', 'centro_comercial'], desc: 'Mejora la iluminación frente al lavabo.' },
   { id: 'bath_organizer', name: 'Organizador de Baño', cat: 'bathroom', slot: 'bath_item', val: 'bath_organizer', price: 25, styleBonus: 0, amazonAvailable: true, locations: ['tienda_personal', 'centro_comercial'], desc: 'Mantiene los productos de aseo a mano.' },
   { id: 'rain_shower', name: 'Ducha Mejorada', cat: 'bathroom', slot: 'bath_item', val: 'rain_shower', price: 65, styleBonus: 0, amazonAvailable: true, locations: ['tienda_personal', 'centro_comercial'], desc: 'Una ducha más cómoda y agradable.' },
-  { id: 'market_ingredients', name: 'Ingredientes frescos (3 comidas)', cat: 'food', slot: 'food_stock', val: 'ingredients', quantity: 3, price: 28, styleBonus: 0, locations: ['supermercado'], desc: 'Verduras, arroz y proteínas para cocinar en casa.' },
-  { id: 'healthy_snacks', name: 'Snacks para la semana (4)', cat: 'food', slot: 'food_stock', val: 'snacks', quantity: 4, price: 18, styleBonus: 0, locations: ['supermercado'], desc: 'Colaciones para recuperar un poco de energía.' },
-  { id: 'protein_powder', name: 'Proteína en Polvo', cat: 'supplement', slot: 'supplement', roomSlot: 'shelf_supps', val: 'protein_powder', price: 65, sellPrice: 32, styleBonus: 0, amazonAvailable: true, locations: ['tienda_suplementos', 'centro_comercial'], sprite: '/assets/images/room_protein_powder.webp', desc: 'Permite preparar una merienda post-entreno en casa.' },
-  { id: 'creatine', name: 'Creatina', cat: 'supplement', slot: 'supplement', roomSlot: 'shelf_supps', val: 'creatine', price: 45, sellPrice: 22, styleBonus: 0, amazonAvailable: true, locations: ['tienda_suplementos', 'centro_comercial'], sprite: '/assets/images/room_creatine.webp', desc: 'Con ella, cada sesión de gimnasio suma +1 Fuerza.' },
-  { id: 'room_cleaning_kit', name: 'Kit de Limpieza Multiuso', cat: 'misc', slot: 'misc_item', roomSlot: 'cleaning_spot', val: 'room_cleaning_kit', price: 32, sellPrice: 16, styleBonus: 0, amazonAvailable: true, locations: ['tienda_suplementos', 'centro_comercial'], sprite: '/assets/images/room_room_cleaning_kit.webp', desc: 'Hace más eficiente la limpieza del cuarto: ordenás más en una sola sesión.' },
-  { id: 'gym_vip_pass', name: 'Pase Pro Hierro & Pulmón', cat: 'supplement', slot: 'perk_pass', val: 'gym_vip_pass', price: 110, styleBonus: 0, amazonAvailable: false, locations: ['tienda_suplementos', 'centro_comercial'], desc: 'Membresía con acceso prioritario: -2⚡ y -3 fatiga en cada sesión de gimnasio.' }
+  { id: 'market_ingredients', name: 'Ingredientes frescos (3 comidas)', cat: 'food', slot: 'food_stock', val: 'ingredients', quantity: 3, price: 32, styleBonus: 0, locations: ['supermercado'], desc: 'Verduras, arroz y proteínas para cocinar en casa.' },
+  { id: 'healthy_snacks', name: 'Snacks para la semana (4)', cat: 'food', slot: 'food_stock', val: 'snacks', quantity: 4, price: 22, styleBonus: 0, locations: ['supermercado'], desc: 'Colaciones para recuperar un poco de energía.' },
+  { id: 'protein_powder', name: 'Proteína en Polvo', cat: 'supplement', slot: 'supplement', roomSlot: 'shelf_supps', val: 'protein_powder', price: 75, sellPrice: 38, styleBonus: 0, amazonAvailable: true, locations: ['tienda_suplementos', 'centro_comercial'], sprite: '/assets/images/room_protein_powder.webp', desc: 'Permite preparar una merienda post-entreno en casa.' },
+  { id: 'creatine', name: 'Creatina', cat: 'supplement', slot: 'supplement', roomSlot: 'shelf_supps', val: 'creatine', price: 55, sellPrice: 28, styleBonus: 0, amazonAvailable: true, locations: ['tienda_suplementos', 'centro_comercial'], sprite: '/assets/images/room_creatine.webp', desc: 'Con ella, cada sesión de gimnasio suma +1 Fuerza.' },
+  { id: 'room_cleaning_kit', name: 'Kit de Limpieza Multiuso', cat: 'misc', slot: 'misc_item', roomSlot: 'cleaning_spot', val: 'room_cleaning_kit', price: 35, sellPrice: 18, styleBonus: 0, amazonAvailable: true, locations: ['tienda_suplementos', 'centro_comercial'], sprite: '/assets/images/room_room_cleaning_kit.webp', desc: 'Hace más eficiente la limpieza del cuarto: ordenás más en una sola sesión.' },
+  { id: 'gym_vip_pass', name: 'Pase Pro Hierro & Pulmón', cat: 'supplement', slot: 'perk_pass', val: 'gym_vip_pass', price: 135, styleBonus: 0, amazonAvailable: false, locations: ['tienda_suplementos', 'centro_comercial'], desc: 'Membresía VIP: $0 la entrada al gym (ahorrás $12/sesión), -2⚡ y -3 fatiga.' }
 ];
 
 function getAllRoomSlotItems() {
@@ -1731,9 +1731,9 @@ const DAILY_EVENTS = [
     once: true,
     canTrigger(state) {
       if (state.triggeredEvents.cafe_cami_real_talk) return false;
-      if (state.day < 16 || state.day > 28) return false;
+      if (state.day < 18 || state.day > 28) return false;
       if (state.location !== 'cafeteria') return false;
-      return getPresentNPCs(state).includes('cami') || (state.relationships?.cami?.affinity || 0) >= 24;
+      return getPresentNPCs(state).includes('cami');
     },
     renderVisual() {
       return `
@@ -1751,6 +1751,8 @@ const DAILY_EVENTS = [
         styleClass: 'choice-a',
         resolve(state) {
           state.flags.camiCoffeeInvite = true;
+          state.flags.camiMetAtCafe = true;
+          state.flags.camiStoppedGoingSameGym = false;
           state.relationships.cami.affinity = clampVal(state.relationships.cami.affinity + 7, -50, 100);
           state.relationships.cami.trust = clampVal(state.relationships.cami.trust + 7, 0, 100);
           state.stats.confianza = clampVal(state.stats.confianza + 4, 0, 100);
@@ -1767,6 +1769,8 @@ const DAILY_EVENTS = [
         styleClass: 'choice-b',
         resolve(state) {
           state.flags.camiCoffeeInvite = true;
+          state.flags.camiMetAtCafe = true;
+          state.flags.camiStoppedGoingSameGym = false;
           state.relationships.cami.affinity = clampVal(state.relationships.cami.affinity + 5, -50, 100);
           state.stats.social = clampVal(state.stats.social + 4, 0, 100);
           addNPCMemory('cami', 'Se rieron juntos tomando café mientras dejaba intriga para el Día 30.', state);
@@ -1978,6 +1982,431 @@ const DAILY_EVENTS = [
         }
       }
     ]
+  },
+  {
+    id: 'super_barrio_feria_gasto',
+    title: 'IMPREVISTO EN LA VEREDA',
+    badge: 'BARRIO • BOLSILLO REAL',
+    priority: EVENT_PRIORITY.LOCATION,
+    once: true,
+    canTrigger(state) {
+      return !state.triggeredEvents.super_barrio_feria_gasto && ['supermercado', 'tienda_suplementos'].includes(state.location) && state.day >= 6 && state.day <= 18;
+    },
+    renderVisual() {
+      return `<div class="event-portrait">${renderFedeSVG(gameState.appearance, 'idle', gameState.physique)}</div><div style="font-size:24px;">🎒🥗</div>`;
+    },
+    getStory() {
+      return `Al salir del local, la correa vieja de tu mochila dice basta y justo enfrente hay un puesto del barrio liquidando mochilas urbanas y viandas caseras frescas para la semana.\n\nNo estaba en los planes de hoy, pero cargar bolsas rotas no ayuda.`;
+    },
+    choices: [
+      {
+        label: '🎒 Comprar mochila nueva y 2 viandas frescas (-$42)',
+        moneyCost: 42,
+        styleClass: 'choice-a',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 42);
+          recordFinancialTransaction('Feria de barrio: mochila y viandas', -42, 'shopping');
+          state.foodStock.ingredients = (state.foodStock.ingredients || 0) + 2;
+          state.foodStock.snacks = (state.foodStock.snacks || 0) + 2;
+          state.stats.estilo = clampVal(state.stats.estilo + 3, 0, 100);
+          state.stats.confianza = clampVal(state.stats.confianza + 2, 0, 100);
+          return {
+            speaker: 'FEDE',
+            speech: '“Dolió al bolsillo, pero resuelvo comida y mochila de una vez.”',
+            summary: '🎒 Gasto inteligente (-$42): +2 ingredientes, +2 snacks, +3 Estilo, +2 Confianza.'
+          };
+        }
+      },
+      {
+        label: '🪡 Atar la correa y llevar solo fruta del puesto (-$12)',
+        moneyCost: 12,
+        styleClass: 'choice-b',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 12);
+          recordFinancialTransaction('Feria de barrio: fruta al paso', -12, 'food');
+          state.foodStock.snacks = (state.foodStock.snacks || 0) + 1;
+          state.stats.constancia = clampVal(state.stats.constancia + 3, 0, 100);
+          return {
+            speaker: 'FEDE',
+            speech: '“Hoy toca cuidar cada peso y bancársela.”',
+            summary: '🪡 Presupuesto cuidado (-$12): +1 snack, +3 Constancia.'
+          };
+        }
+      },
+      {
+        label: '🚶 Seguir de largo cargando todo en mano ($0)',
+        styleClass: 'choice-c',
+        resolve(state) {
+          state.energy = clampVal(state.energy - 4, 0, getMaxEnergy(state));
+          state.stats.constancia = clampVal(state.stats.constancia + 2, 0, 100);
+          return {
+            speaker: 'FEDE',
+            speech: '“Me duelen los dedos, pero la billetera ni se tocó.”',
+            summary: '🚶 Cero gasto ($0): -4 Energía, +2 Constancia.'
+          };
+        }
+      }
+    ]
+  },
+  {
+    id: 'canchita_asado_vaquita',
+    title: 'PIZZA Y VAQUITA CON LOS PIBES',
+    badge: 'SALIDA DE BARRIO',
+    priority: EVENT_PRIORITY.RELATIONSHIP,
+    once: true,
+    canTrigger(state) {
+      return !state.triggeredEvents.canchita_asado_vaquita && ['canchita', 'parque'].includes(state.location) && state.day >= 10 && state.day <= 20;
+    },
+    renderVisual() {
+      return `
+        <div class="event-portrait">${renderFedeSVG(gameState.appearance, 'happy', gameState.physique)}</div>
+        <div class="event-portrait">${renderNPCSVG('gonza')}</div>
+        <div class="event-portrait">${renderNPCSVG('marcos')}</div>
+      `;
+    },
+    getStory() {
+      return `Terminan la tarde y Gonza tira la propuesta al aire:\n\nGONZA: “Che, en la pizzería de la esquina hacen promo de grande de muzzarella y birras. ¿Hacemos vaquita y nos quedamos un rato antes de que caiga la noche?”\n\nTodos sacan cuentas mirando la billetera.`;
+    },
+    choices: [
+      {
+        label: '🍕 Poner tu parte completa para pizza y bebidas (-$40)',
+        moneyCost: 40,
+        styleClass: 'choice-a',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 40);
+          recordFinancialTransaction('Salida pizza con Gonza, Lucas y Marcos', -40, 'social');
+          state.energy = clampVal(state.energy + 8, 0, getMaxEnergy(state));
+          state.stats.social = clampVal(state.stats.social + 6, 0, 100);
+          state.stats.confianza = clampVal(state.stats.confianza + 4, 0, 100);
+          ['gonza', 'lucas', 'marcos'].forEach(id => {
+            if (state.relationships[id]) {
+              state.relationships[id].affinity = clampVal(state.relationships[id].affinity + 6, -50, 100);
+              state.relationships[id].trust = clampVal(state.relationships[id].trust + 4, 0, 100);
+              addNPCMemory(id, 'Se sumó a la noche de pizza con la banda y puso su parte sin vueltas.', state);
+            }
+          });
+          return {
+            speaker: 'GONZA',
+            speech: '“¡Esto extrañaba, hermano! Qué lindo volver a juntarnos así antes del 30.”',
+            summary: '🍕 Noche con los pibes (-$40): +6 Afinidad con Gonza, Lucas y Marcos, +6 Social, +4 Confianza, +8 Energía.'
+          };
+        }
+      },
+      {
+        label: '🥤 Sumarte pidiendo solo algo chico (-$15)',
+        moneyCost: 15,
+        styleClass: 'choice-b',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 15);
+          recordFinancialTransaction('Gaseosa en salida de barrio', -15, 'social');
+          state.stats.social = clampVal(state.stats.social + 4, 0, 100);
+          ['gonza', 'lucas', 'marcos'].forEach(id => {
+            if (state.relationships[id]) {
+              state.relationships[id].affinity = clampVal(state.relationships[id].affinity + 3, -50, 100);
+            }
+          });
+          return {
+            speaker: 'MARCOS',
+            speech: '“Lo que importa es que viniste a charlar, loco.”',
+            summary: '🥤 Salida económica (-$15): +3 Afinidad con el grupo, +4 Social.'
+          };
+        }
+      },
+      {
+        label: '💸 Ser honesto: “Hoy estoy juntando para el mes, la próxima invito yo” ($0)',
+        styleClass: 'choice-c',
+        resolve(state) {
+          state.stats.constancia = clampVal(state.stats.constancia + 3, 0, 100);
+          state.stats.confianza = clampVal(state.stats.confianza + 2, 0, 100);
+          if (state.relationships.marcos) {
+            state.relationships.marcos.trust = clampVal(state.relationships.marcos.trust + 4, 0, 100);
+          }
+          return {
+            speaker: 'MARCOS',
+            speech: '“Re respetable, Fede. Cuando cobres el próximo laburo salimos tranquilo.”',
+            summary: '💸 Sinceridad sin gastar ($0): +3 Constancia, +2 Confianza, +4 Confianza con Marcos.'
+          };
+        }
+      }
+    ]
+  },
+  {
+    id: 'cafe_marcos_freelance_pitch',
+    title: 'CONTACTO DE LABURO EN LA MESA',
+    badge: 'BARRIO • OPORTUNIDAD',
+    priority: EVENT_PRIORITY.RELATIONSHIP,
+    once: true,
+    canTrigger(state) {
+      return !state.triggeredEvents.cafe_marcos_freelance_pitch && ['cafeteria', 'canchita'].includes(state.location) && state.day >= 12 && state.day <= 24;
+    },
+    renderVisual() {
+      return `
+        <div class="event-portrait">${renderFedeSVG(gameState.appearance, 'confident', gameState.physique)}</div>
+        <div class="event-portrait">${renderNPCSVG('marcos')}</div>
+      `;
+    },
+    getStory() {
+      return `Marcos cierra su mochila y te llama aparte con una media sonrisa:\n\nMARCOS: “Che Fede, un cliente del barrio necesita arreglar una web chica esta semana. Si le metés ficha en tu PC te lo paso de una.”`;
+    },
+    choices: [
+      {
+        label: '☕ Invitarle el café y cerrar el contacto al toque (-$18)',
+        moneyCost: 18,
+        styleClass: 'choice-a',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 18);
+          recordFinancialTransaction('Café de networking con Marcos', -18, 'social');
+          if (!state.whatsappState) state.whatsappState = {};
+          if (!state.whatsappState.waBoosts) state.whatsappState.waBoosts = {};
+          state.whatsappState.waBoosts.freelanceBonus = Math.max(state.whatsappState.waBoosts.freelanceBonus || 0, 30);
+          state.stats.social = clampVal(state.stats.social + 4, 0, 100);
+          state.stats.intelecto = clampVal(state.stats.intelecto + 3, 0, 100);
+          state.relationships.marcos.affinity = clampVal(state.relationships.marcos.affinity + 6, -50, 100);
+          addNPCMemory('marcos', 'Le pasó un encargo bien pago de la PC tras charlar en el barrio.', state);
+          return {
+            speaker: 'MARCOS',
+            speech: '“Ya le mandé tu número. El próximo laburo en la PC te paga +$30 extra arriba de la base.”',
+            summary: '💻 Dato cerrado (-$18): +$30 en tu próximo trabajo PC, +6 Afinidad con Marcos, +4 Social, +3 Intelecto.'
+          };
+        }
+      },
+      {
+        label: '🤝 Agradecer el contacto sin gastar hoy ($0)',
+        styleClass: 'choice-b',
+        resolve(state) {
+          if (!state.whatsappState) state.whatsappState = {};
+          if (!state.whatsappState.waBoosts) state.whatsappState.waBoosts = {};
+          state.whatsappState.waBoosts.freelanceBonus = Math.max(state.whatsappState.waBoosts.freelanceBonus || 0, 15);
+          state.stats.intelecto = clampVal(state.stats.intelecto + 2, 0, 100);
+          state.relationships.marcos.affinity = clampVal(state.relationships.marcos.affinity + 3, -50, 100);
+          return {
+            speaker: 'MARCOS',
+            speech: '“Ahí te pasé el brief básico. Sacale jugo desde la compu.”',
+            summary: '🤝 Contacto guardado ($0): +$15 en tu próximo trabajo PC, +3 Afinidad con Marcos, +2 Intelecto.'
+          };
+        }
+      }
+    ]
+  },
+  {
+    id: 'barber_feria_viernes',
+    title: 'FERIA DE EMPRENDEDORES EN LA ESQUINA',
+    badge: 'BARRIO VIVO',
+    priority: EVENT_PRIORITY.LOCATION,
+    once: true,
+    canTrigger(state) {
+      return !state.triggeredEvents.barber_feria_viernes && ['peluqueria', 'tienda_personal'].includes(state.location) && state.day >= 13 && state.day <= 25;
+    },
+    renderVisual() {
+      return `<div class="event-portrait">${renderFedeSVG(gameState.appearance, 'confident', gameState.physique)}</div><div style="font-size:24px;">🧴✨</div>`;
+    },
+    getStory() {
+      return `A media cuadra armaron puestos barriales con música tranquila. Un perfumista artesanal te hace probar una fragancia amaderada que queda impecable sin ser invasiva.`;
+    },
+    choices: [
+      {
+        label: '✨ Llevar el frasquito de autor para salidas (-$38)',
+        moneyCost: 38,
+        styleClass: 'choice-a',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 38);
+          recordFinancialTransaction('Perfume artesanal en feria del barrio', -38, 'grooming');
+          state.stats.estilo = clampVal(state.stats.estilo + 6, 0, 100);
+          state.stats.confianza = clampVal(state.stats.confianza + 5, 0, 100);
+          state.stats.higiene = clampVal(state.stats.higiene + 3, 0, 100);
+          return {
+            speaker: 'FEDE',
+            speech: '“Inversión silenciosa: cuando me acerque a saludar el 30, esto juega a favor.”',
+            summary: '✨ Detalle fino (-$38): +6 Estilo, +5 Confianza, +3 Higiene.'
+          };
+        }
+      },
+      {
+        label: '💬 Charlar con los emprendedores e inspirarse ($0)',
+        styleClass: 'choice-b',
+        resolve(state) {
+          state.stats.social = clampVal(state.stats.social + 3, 0, 100);
+          state.stats.intelecto = clampVal(state.stats.intelecto + 3, 0, 100);
+          return {
+            speaker: 'FEDE',
+            speech: '“Qué buena energía tiene el barrio cuando salís a la calle.”',
+            summary: '💬 Paseo de barrio ($0): +3 Social, +3 Intelecto.'
+          };
+        }
+      }
+    ]
+  },
+  {
+    id: 'parque_tarde_birras_amigos',
+    title: 'ATARDECER EN EL PASTO',
+    badge: 'SALIDA AL AIRE LIBRE',
+    priority: EVENT_PRIORITY.RELATIONSHIP,
+    once: true,
+    canTrigger(state) {
+      return !state.triggeredEvents.parque_tarde_birras_amigos && state.location === 'parque' && state.day >= 14 && state.day <= 25;
+    },
+    renderVisual() {
+      return `
+        <div class="event-portrait">${renderFedeSVG(gameState.appearance, 'happy', gameState.physique)}</div>
+        <div class="event-portrait">${renderNPCSVG('lucas')}</div>
+        <div class="event-portrait">${renderNPCSVG('gonza')}</div>
+      `;
+    },
+    getStory() {
+      return `El sol empieza a bajar sobre el lago del Parque Central. Lucas estira las piernas después de entrenar y Gonza trae el parlante para quedarse escuchando música con parte de la banda.`;
+    },
+    choices: [
+      {
+        label: '🥨 Pasar por el kiosco y caer con snacks y limonada para todos (-$30)',
+        moneyCost: 30,
+        styleClass: 'choice-a',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 30);
+          recordFinancialTransaction('Snacks y bebida en salida al parque', -30, 'social');
+          state.energy = clampVal(state.energy + 12, 0, getMaxEnergy(state));
+          state.stats.social = clampVal(state.stats.social + 5, 0, 100);
+          state.relationships.gonza.affinity = clampVal(state.relationships.gonza.affinity + 6, -50, 100);
+          state.relationships.lucas.affinity = clampVal(state.relationships.lucas.affinity + 6, -50, 100);
+          addNPCMemory('gonza', 'Cayeron al parque al atardecer con algo rico para compartir.', state);
+          return {
+            speaker: 'LUCAS',
+            speech: '“¡Sos crack, Fede! Esto después de correr revive a cualquiera.”',
+            summary: '🥨 Tarde de parque (-$30): +6 Afinidad con Gonza y Lucas, +5 Social, +12 Energía.'
+          };
+        }
+      },
+      {
+        label: '🎧 Quedarse charlando de la vida sin gastar un peso ($0)',
+        styleClass: 'choice-b',
+        resolve(state) {
+          state.energy = clampVal(state.energy + 6, 0, getMaxEnergy(state));
+          state.stats.confianza = clampVal(state.stats.confianza + 3, 0, 100);
+          state.relationships.gonza.affinity = clampVal(state.relationships.gonza.affinity + 3, -50, 100);
+          state.relationships.lucas.affinity = clampVal(state.relationships.lucas.affinity + 3, -50, 100);
+          return {
+            speaker: 'GONZA',
+            speech: '“Las mejores charlas salen así, tirados en el pasto y sin reloj.”',
+            summary: '🎧 Tarde relajada ($0): +3 Afinidad con Gonza y Lucas, +3 Confianza, +6 Energía.'
+          };
+        }
+      }
+    ]
+  },
+  {
+    id: 'gym_nico_workshop',
+    title: 'CLÍNICA DE TÉCNICA CON NICO',
+    badge: 'GIMNASIO • INVERSIÓN',
+    priority: EVENT_PRIORITY.LOCATION,
+    once: true,
+    canTrigger(state) {
+      return !state.triggeredEvents.gym_nico_workshop && state.location === 'gimnasio' && state.day >= 15 && state.day <= 26;
+    },
+    renderVisual() {
+      return `
+        <div class="event-portrait">${renderFedeSVG(gameState.appearance, 'flex', gameState.physique)}</div>
+        <div class="event-portrait">${renderNPCSVG('coach')}</div>
+      `;
+    },
+    getStory() {
+      return `Nico arma un grupo chico de cuatro personas para pulir sentadilla, remo y postura de hombros. Cobra un bono mínimo para abrir la sala aparte fuera del horario común.`;
+    },
+    choices: [
+      {
+        label: '🏋️ Pagar la clínica y pulir técnica al máximo (-$28)',
+        moneyCost: 28,
+        styleClass: 'choice-a',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 28);
+          recordFinancialTransaction('Clínica de técnica con Coach Nico', -28, 'gym');
+          state.physique.strength = clampVal(state.physique.strength + 5, 0, 100);
+          state.physique.muscleMass = clampVal(state.physique.muscleMass + 4, 0, 100);
+          state.physique.legsDev = clampVal(state.physique.legsDev + 4, 0, 100);
+          state.physique.postureScore = clampVal(state.physique.postureScore + 6, 0, 100);
+          state.relationships.coach.affinity = clampVal(state.relationships.coach.affinity + 6, -50, 100);
+          state.relationships.coach.trust = clampVal(state.relationships.coach.trust + 4, 0, 100);
+          addNPCMemory('coach', 'Invertiste en la clínica de técnica y puliste la postura.', state);
+          return {
+            speaker: 'NICO',
+            speech: '“Cada peso invertido en técnica te ahorra meses de errores, Fede.”',
+            summary: '🏋️ Técnica pro (-$28): +5 Fuerza, +4 Músculo, +4 Piernas, +6 Postura, +6 Afinidad con Nico.'
+          };
+        }
+      },
+      {
+        label: '📝 Mirar dos tips desde el banco sin anotarte ($0)',
+        styleClass: 'choice-b',
+        resolve(state) {
+          state.stats.constancia = clampVal(state.stats.constancia + 2, 0, 100);
+          state.physique.strength = clampVal(state.physique.strength + 1, 0, 100);
+          return {
+            speaker: 'FEDE',
+            speech: '“Me llevo un par de correcciones útiles para la próxima serie.”',
+            summary: '📝 Cero gasto ($0): +2 Constancia, +1 Fuerza.'
+          };
+        }
+      }
+    ]
+  },
+  {
+    id: 'mall_cami_errands',
+    title: 'TARDE DE VIDRIERAS CON CAMI',
+    badge: 'SALIDA ESPONTÁNEA • CAMI',
+    priority: EVENT_PRIORITY.RELATIONSHIP,
+    once: true,
+    canTrigger(state) {
+      if (state.triggeredEvents.mall_cami_errands) return false;
+      if (!['centro_comercial', 'tienda_ropa'].includes(state.location)) return false;
+      if (state.day < 18 || state.day > 27) return false;
+      const alreadyMetCami = !!(state.flags?.camiMetAtCafe || state.flags?.camiRecognizedEarly || state.triggeredEvents?.cafe_cami_real_talk);
+      const fitEnoughForSurprise = (state.glowUp || 0) >= 50 && (state.physique?.bodyFat ?? 100) <= 72;
+      return alreadyMetCami && fitEnoughForSurprise;
+    },
+    renderVisual() {
+      return `
+        <div class="event-portrait">${renderFedeSVG(gameState.appearance, 'happy', gameState.physique)}</div>
+        <div style="font-size:20px;">🍦💛</div>
+        <div class="event-portrait">${renderNPCSVG('cami')}</div>
+      `;
+    },
+    getStory() {
+      return `Mientras mirás vidrieras en el paseo, escuchás unos pasos apurados detrás tuyo. Es Cami, cargando dos bolsas chicas y buscando el regalo de cumpleaños de su prima:\n\nCAMI: “¡No te creo! Justo necesitaba segunda opinión. ¿Tenés diez minutos para ayudarme a elegir y caminar un rato?”`;
+    },
+    choices: [
+      {
+        label: '🍦 Ayudarla y terminar invitándole un helado artesanal (-$35)',
+        moneyCost: 35,
+        styleClass: 'choice-a',
+        resolve(state) {
+          state.money = Math.max(0, state.money - 35);
+          recordFinancialTransaction('Helado con Cami en el paseo', -35, 'social');
+          state.relationships.cami.affinity = clampVal(state.relationships.cami.affinity + 7, -50, 100);
+          state.relationships.cami.trust = clampVal(state.relationships.cami.trust + 6, 0, 100);
+          state.relationshipState.camiAffinity = (state.relationshipState.camiAffinity || 0) + 2;
+          state.stats.confianza = clampVal(state.stats.confianza + 4, 0, 100);
+          addNPCMemory('cami', 'Compartieron una salida espontánea de vidrieras y helado antes del 30.', state);
+          return {
+            speaker: 'CAMI',
+            speech: '“Qué lindo cruce, Fede. Me encantó caminar un rato con vos sin mirar el reloj 💛.”',
+            summary: '🍦 Salida con Cami (-$35): +7 Afinidad, +6 Confianza con Cami, +2 Química, +4 Confianza.'
+          };
+        }
+      },
+      {
+        label: '🛍️ Darle tu mejor opinión con buena onda y seguir ($0)',
+        styleClass: 'choice-b',
+        resolve(state) {
+          state.relationships.cami.affinity = clampVal(state.relationships.cami.affinity + 4, -50, 100);
+          state.stats.social = clampVal(state.stats.social + 3, 0, 100);
+          state.stats.estilo = clampVal(state.stats.estilo + 2, 0, 100);
+          addNPCMemory('cami', 'La ayudó a elegir un regalo cuando se cruzaron paseando.', state);
+          return {
+            speaker: 'CAMI',
+            speech: '“¡Sos un genio! Tenés re buen ojo últimamente, ¿eh?”',
+            summary: '🛍️ Buen gesto ($0): +4 Afinidad con Cami, +3 Social, +2 Estilo.'
+          };
+        }
+      }
+    ]
   }
 ];
 
@@ -2039,13 +2468,13 @@ const EPISODES = [
     choiceA: {
       label: "LIMPIEZA PROFUNDA: sacar todo el desastre", icon: "clean_room", actionScene: "bedroom",
       actionText: "🧹 Fede se arremanga: bolsas, cajas de pizza, platos, ropa y escritorio... ¡todo afuera!", fxType: "sparkles",
-      glowDelta: 4, moneyDelta: 20, energyDelta: -12,
+      glowDelta: 4, moneyDelta: 12, energyDelta: -12,
       statsDelta: { higiene: 5, constancia: 4 },
       physiquePatch: { bodyFat: -2, endurance: 2, fatigue: 6 },
       roomPatch: { roomCleanliness: 3, trashLevel: 0, bedState: "made", deskState: "organized", lightingState: "cave_blue", fliesLevel: 1, odorLevel: 3, dustLevel: 1, laundryLevel: 2, cleaningApproach: "deep", windowState: "closed", windowDecisionDone: false },
       flagPatch: { roomCleaned: true },
       dynamicKey: "room_clean_check",
-      resultText: "¡La limpieza profunda fue un éxito! Desaparecieron las cajas, la basura y el caos principal. Pero la ventana sigue cerrada: el aire está pesado y todavía queda decidir qué hacer con la ventilación. Vendió latas y chatarra por $20."
+      resultText: "¡La limpieza profunda fue un éxito! Desaparecieron las cajas, la basura y el caos principal. Pero la ventana sigue cerrada: el aire está pesado y todavía queda decidir qué hacer con la ventilación. Vendió latas y chatarra por $12."
     },
     choiceB: {
       label: "LIMPIEZA SUPERFICIAL: juntar lo más visible", icon: "phone_bed", actionScene: "bedroom",
@@ -2199,12 +2628,12 @@ const EPISODES = [
     choiceA: {
       label: "Depurar ropa vieja y dejar prendas limpias listas", icon: "outfit_shirt", actionScene: "bedroom",
       actionText: "👕 Doblando prendas limpias y jubilando trapos viejos...", fxType: "sparkles",
-      glowDelta: 4, moneyDelta: 15, energyDelta: -8,
+      glowDelta: 4, moneyDelta: 10, energyDelta: -8,
       statsDelta: { estilo: 6, higiene: 4, constancia: 3 },
       itemPatch: ['clean_tee_item'],
       flagPatch: { closetPurged: true },
       appearancePatch: { clothingState: "clean_tee" },
-      resultText: "¡Adiós camiseta manchada! Ahora Fede viste prendas limpias que ya quedaron en su vestidor."
+      resultText: "¡Adiós camiseta manchada! Ahora Fede viste prendas limpias que ya quedaron en su vestidor. Además vendió dos buzos olvidados por $10."
     },
     choiceB: {
       label: "Guardar todo y lavar solo una remera", icon: "clean_room", actionScene: "bedroom",
@@ -2316,11 +2745,11 @@ const EPISODES = [
     choiceA: {
       label: "Hacer balance y reforzar los hábitos clave", icon: "mirror_plan", actionScene: "bedroom",
       actionText: "⚡ Revisando progreso y ajustando la segunda mitad...", fxType: "sparkles",
-      glowDelta: 4, moneyDelta: 30, energyDelta: -8,
+      glowDelta: 4, moneyDelta: 25, energyDelta: -8,
       statsDelta: { constancia: 6, confianza: 5 },
       physiquePatch: { strength: 6, muscleMass: 5, endurance: 4, postureScore: 10 },
       appearancePatch: { expression: "confident" },
-      resultText: "Su postura y presencia ya muestran un cambio real según tu entrenamiento. Además cobró $30 por un trabajo hecho desde la PC."
+      resultText: "Su postura y presencia ya muestran un cambio real según tu entrenamiento. Además cobró $25 por un trabajo corto desde la PC."
     },
     choiceB: {
       label: "Tomarse la mañana libre para descansar la mente", icon: "clean_room", actionScene: "bedroom",
@@ -2656,25 +3085,25 @@ const EPISODE_ACTION_DURATIONS = {
 
 const DAILY_ACTIVITY_DEFS = {
   home: {
-    cook: { title: '🍳 Cocinar algo saludable', desc: '40 min • requiere 1 ingrediente • -4 ⚡ y recuperás +14 ⚡ • mejora físico y recuperación', duration: 40, energyCost: 4, energyGain: 14, requiredFood: 'ingredients', consumeFood: 'ingredients', limit: 1, message: 'Fede preparó una comida saludable con lo que compró en el súper.', effect(s) { s.stats.constancia = clampVal(s.stats.constancia + 2, 0, 100); s.physique.bodyFat = clampVal(s.physique.bodyFat - 1, 0, 100); s.physique.recovery = clampVal(s.physique.recovery + 3, 0, 100); s.physique.fatigue = clampVal(s.physique.fatigue - 3, 0, 100); } },
-    cleanRoom: { title: '🧹 Limpiar y ordenar el cuarto', desc: '30 min • -8 ⚡ • mejora el ambiente y las fotos', duration: 30, energyCost: 8, limit: 1, message: 'Fede ordenó el cuarto y dejó entrar un poco de aire.', effect(s) { const kitBonus = s.inventory.includes('room_cleaning_kit') ? 1 : 0; s.roomState.roomCleanliness = clampVal(s.roomState.roomCleanliness + 1 + kitBonus, 0, 3); s.roomState.trashLevel = clampVal(s.roomState.trashLevel - 1 - kitBonus, 0, 3); s.roomState.fliesLevel = clampVal(s.roomState.fliesLevel - 2 - kitBonus, 0, 8); s.roomState.odorLevel = clampVal(s.roomState.odorLevel - 2 - kitBonus, 0, 8); s.roomState.dustLevel = clampVal(s.roomState.dustLevel - 1 - kitBonus, 0, 5); s.roomState.laundryLevel = clampVal(s.roomState.laundryLevel - 1, 0, 5); s.roomState.deskState = 'organized'; s.stats.constancia = clampVal(s.stats.constancia + 2, 0, 100); } },
-    homeWorkout: { title: '🏋️ Entrenamiento en casa', desc: '45 min • -12 ⚡ • +3 Fuerza, +2 Constancia (+5 fatiga)', duration: 45, energyCost: 12, limit: 1, message: 'Entrenamiento completado en casa.', effect(s) { s.physique.strength = clampVal(s.physique.strength + 3, 0, 100); s.physique.endurance = clampVal(s.physique.endurance + 1, 0, 100); s.physique.fatigue = clampVal(s.physique.fatigue + 5, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 2, 0, 100); } },
-    hobby: { title: '🎨 Practicar un hobby', desc: '60 min • -3 ⚡ • +2 Confianza y +2 Social', duration: 60, energyCost: 3, limit: 1, message: 'Fede dedicó tiempo a algo que disfruta.', effect(s) { s.stats.confianza = clampVal(s.stats.confianza + 2, 0, 100); s.stats.social = clampVal(s.stats.social + 2, 0, 100); } },
-    study: { title: '📚 Estudiar en la PC', desc: '45 min • -4 ⚡ • +3 Intelecto, +1 Confianza', duration: 45, energyCost: 4, limit: 1, message: 'Fede estudió algo nuevo en la computadora.', effect(s) { s.stats.constancia = clampVal(s.stats.constancia + 2, 0, 100); s.stats.confianza = clampVal(s.stats.confianza + 1, 0, 100); s.stats.intelecto = clampVal(s.stats.intelecto + 3, 0, 100); } },
+    cook: { title: '🍳 Cocinar algo saludable', desc: '40 min • requiere 1 ingrediente • -4 ⚡ y recuperás +10 ⚡ • mejora físico y recuperación (+1)', duration: 40, energyCost: 4, energyGain: 10, requiredFood: 'ingredients', consumeFood: 'ingredients', limit: 1, message: 'Fede preparó una comida saludable con lo que compró en el súper.', effect(s) { s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); s.physique.bodyFat = clampVal(s.physique.bodyFat - 1, 0, 100); s.physique.recovery = clampVal(s.physique.recovery + 1, 0, 100); s.physique.fatigue = clampVal(s.physique.fatigue - 2, 0, 100); } },
+    cleanRoom: { title: '🧹 Limpiar y ordenar el cuarto', desc: '30 min • -8 ⚡ • mejora el ambiente y las fotos', duration: 30, energyCost: 8, limit: 1, message: 'Fede ordenó el cuarto y dejó entrar un poco de aire.', effect(s) { const kitBonus = s.inventory.includes('room_cleaning_kit') ? 1 : 0; s.roomState.roomCleanliness = clampVal(s.roomState.roomCleanliness + 1 + kitBonus, 0, 3); s.roomState.trashLevel = clampVal(s.roomState.trashLevel - 1 - kitBonus, 0, 3); s.roomState.fliesLevel = clampVal(s.roomState.fliesLevel - 2 - kitBonus, 0, 8); s.roomState.odorLevel = clampVal(s.roomState.odorLevel - 2 - kitBonus, 0, 8); s.roomState.dustLevel = clampVal(s.roomState.dustLevel - 1 - kitBonus, 0, 5); s.roomState.laundryLevel = clampVal(s.roomState.laundryLevel - 1, 0, 5); s.roomState.deskState = 'organized'; s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); } },
+    homeWorkout: { title: '🏋️ Entrenamiento en casa', desc: '45 min • -12 ⚡ • +2 Fuerza, +1 Resistencia, +1 Constancia (no se suma si ya fuiste al gym)', duration: 45, energyCost: 12, limit: 1, message: 'Entrenamiento completado en casa.', effect(s) { if ((s.dailyActivityUses?.gym || 0) >= 1) { s.physique.fatigue = clampVal(s.physique.fatigue + 2, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); return; } s.physique.strength = clampVal(s.physique.strength + 2, 0, 100); s.physique.endurance = clampVal(s.physique.endurance + 1, 0, 100); s.physique.fatigue = clampVal(s.physique.fatigue + 6, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); } },
+    hobby: { title: '🎨 Practicar un hobby', desc: '60 min • -3 ⚡ • +1 Confianza y +1 Social', duration: 60, energyCost: 3, limit: 1, message: 'Fede dedicó tiempo a algo que disfruta.', effect(s) { s.stats.confianza = clampVal(s.stats.confianza + 1, 0, 100); s.stats.social = clampVal(s.stats.social + 1, 0, 100); } },
+    study: { title: '📚 Estudiar en la PC', desc: '45 min • -4 ⚡ • +2 Intelecto, +1 Constancia', duration: 45, energyCost: 4, limit: 1, message: 'Fede estudió algo nuevo en la computadora.', effect(s) { s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); s.stats.intelecto = clampVal(s.stats.intelecto + 2, 0, 100); } },
     healthySnack: { title: '🍎 Comer un snack', desc: '10 min • requiere 1 snack • recupera +6 ⚡ (-2 fatiga)', duration: 10, requiredFood: 'snacks', consumeFood: 'snacks', energyGain: 6, limit: 2, message: 'Fede comió algo y recuperó un poco de energía.', effect(s) { s.physique.fatigue = clampVal(s.physique.fatigue - 2, 0, 100); } },
-    proteinShake: { title: '🥤 Preparar merienda post-entreno', desc: '20 min • requiere Proteína en Polvo • +5 ⚡, +6 Recuperación y -5 Fatiga', duration: 20, energyCost: 2, energyGain: 5, requiredItem: 'protein_powder', limit: 1, message: 'Fede preparó una merienda post-entreno y aceleró su recuperación muscular.', effect(s) { s.physique.recovery = clampVal(s.physique.recovery + 6, 0, 100); s.physique.fatigue = clampVal(s.physique.fatigue - 5, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); } },
-    nap: { title: '😴 Tomar una siesta', desc: '30 min • recupera +15 ⚡ (+3 con ventilador) • baja fatiga', duration: 30, energyGain: 15, limit: 1, message: 'Una pausa corta le devolvió un poco de energía.', effect(s) { if (s.roomState.decorations.includes('room_fan')) s.energy = clampVal(s.energy + 3, 0, getMaxEnergy(s)); s.physique.fatigue = clampVal(s.physique.fatigue - 6, 0, 100); s.physique.recovery = clampVal(s.physique.recovery + 2, 0, 100); } },
+    proteinShake: { title: '🥤 Preparar merienda post-entreno', desc: '20 min • requiere Proteína en Polvo • +5 ⚡, +2 Recuperación y -4 Fatiga', duration: 20, energyCost: 2, energyGain: 5, requiredItem: 'protein_powder', limit: 1, message: 'Fede preparó una merienda post-entreno y cuidó su recuperación.', effect(s) { s.physique.recovery = clampVal(s.physique.recovery + 2, 0, 100); s.physique.fatigue = clampVal(s.physique.fatigue - 4, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); } },
+    nap: { title: '😴 Tomar una siesta', desc: '30 min • recupera +15 ⚡ (+3 con ventilador) • baja fatiga', duration: 30, energyGain: 15, limit: 1, message: 'Una pausa corta le devolvió un poco de energía.', effect(s) { if (s.roomState.decorations.includes('room_fan')) s.energy = clampVal(s.energy + 3, 0, getMaxEnergy(s)); s.physique.fatigue = clampVal(s.physique.fatigue - 5, 0, 100); s.physique.recovery = clampVal(s.physique.recovery + 1, 0, 100); } },
     gaming: { title: '🎮 Jugar videojuegos', desc: '45 min • -2 ⚡ • baja un poco la fatiga mental, sin bonus de Glow Up', duration: 45, energyCost: 2, limit: 2, message: 'Fede jugó un rato para despejarse. La partida online estuvo intensa.', effect(s) { s.physique.fatigue = clampVal(s.physique.fatigue - 2, 0, 100); } },
     laundry: { title: '🧺 Poner una lavadora', desc: '45 min • -3 ⚡ • deja ropa limpia para el vestidor', duration: 45, energyCost: 3, limit: 1, message: 'La ropa quedó lavándose. Fede tendrá prendas limpias disponibles.', effect(s) { s.roomState.laundryState = 'clean'; s.roomState.laundryLevel = 0; s.stats.higiene = clampVal(s.stats.higiene + 1, 0, 100); } },
-    mirrorPractice: { title: '🪞 Practicar conversaciones', desc: '20 min • -2 ⚡ • +2 Confianza y +2 Social', duration: 20, energyCost: 2, limit: 1, message: 'Fede practicó hablar con naturalidad frente al espejo.', effect(s) { s.stats.confianza = clampVal(s.stats.confianza + 2, 0, 100); s.stats.social = clampVal(s.stats.social + 2, 0, 100); } },
+    mirrorPractice: { title: '🪞 Practicar conversaciones', desc: '20 min • -2 ⚡ • +1 Confianza y +1 Social', duration: 20, energyCost: 2, limit: 1, message: 'Fede practicó hablar con naturalidad frente al espejo.', effect(s) { s.stats.confianza = clampVal(s.stats.confianza + 1, 0, 100); s.stats.social = clampVal(s.stats.social + 1, 0, 100); } },
     music: { title: '🎧 Escuchar música y relajarse', desc: '20 min • recupera +3 ⚡ y reduce fatiga', duration: 20, energyGain: 3, limit: 2, message: 'Fede puso música y bajó un cambio.', effect(s) { s.physique.fatigue = clampVal(s.physique.fatigue - 3, 0, 100); } }
   },
   bathroom: {
     quickShower: { title: '🚿 Ducha rápida', desc: '15 min • -2 ⚡ • +3 Higiene', duration: 15, energyCost: 2, limitKey: 'shower', limit: 1, message: 'Ducha rápida completada.', effect(s) { s.stats.higiene = clampVal(s.stats.higiene + 3, 0, 100); s.flags.showeredToday = true; } },
-    fullShower: { title: '🛁 Ducha completa', desc: '25 min • -3 ⚡ • +5 Higiene y +1 Constancia', duration: 25, energyCost: 3, limitKey: 'shower', limit: 1, message: 'Ducha completa. Fede salió renovado.', effect(s) { s.stats.higiene = clampVal(s.stats.higiene + 5, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); s.flags.showeredToday = true; } },
+    fullShower: { title: '🛁 Ducha completa', desc: '25 min • -3 ⚡ • +4 Higiene y +1 Constancia', duration: 25, energyCost: 3, limitKey: 'shower', limit: 1, message: 'Ducha completa. Fede salió renovado.', effect(s) { s.stats.higiene = clampVal(s.stats.higiene + 4, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); s.flags.showeredToday = true; } },
     teeth: { title: '🪥 Higiene bucal', desc: '5 min • +2 Higiene; con cepillo eléctrico, +3', duration: 5, limit: 1, message: 'Higiene bucal lista.', effect(s) { s.stats.higiene = clampVal(s.stats.higiene + (s.inventory.includes('electric_toothbrush') ? 3 : 2), 0, 100); } },
     faceWash: { title: '💧 Lavarse la cara', desc: '10 min • +2 Higiene; +3 con kit facial', duration: 10, limit: 1, message: 'Fede se lavó la cara y quedó más fresco.', effect(s) { s.stats.higiene = clampVal(s.stats.higiene + (s.inventory.includes('skincare_kit') ? 3 : 2), 0, 100); s.appearance.skinState = s.inventory.includes('skincare_kit') ? 'clean' : s.appearance.skinState; } },
-    skincare: { title: '🧴 Skincare frente al espejo', desc: '15 min • requiere Kit Cuidado Facial • +4 Higiene, +2 Confianza y atractivo temporal', duration: 15, energyCost: 2, requiredItem: 'skincare_kit', limit: 1, message: 'Rutina facial completa. Fede se siente más fresco y con mejor ánimo.', effect(s) { s.stats.higiene = clampVal(s.stats.higiene + 4, 0, 100); s.stats.confianza = clampVal(s.stats.confianza + 2, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); s.dailyAppearanceBonus = clampVal(s.dailyAppearanceBonus + 8, 0, 20); s.appearance.skinState = 'clean'; s.appearance.expression = 'confident'; } },
+    skincare: { title: '🧴 Skincare frente al espejo', desc: '15 min • requiere Kit Cuidado Facial • +3 Higiene, +1 Confianza y atractivo temporal', duration: 15, energyCost: 2, requiredItem: 'skincare_kit', limit: 1, message: 'Rutina facial completa. Fede se siente más fresco y con mejor ánimo.', effect(s) { s.stats.higiene = clampVal(s.stats.higiene + 3, 0, 100); s.stats.confianza = clampVal(s.stats.confianza + 1, 0, 100); s.stats.constancia = clampVal(s.stats.constancia + 1, 0, 100); s.dailyAppearanceBonus = clampVal(s.dailyAppearanceBonus + 8, 0, 20); s.appearance.skinState = 'clean'; s.appearance.expression = 'confident'; } },
     hair: { title: '💈 Peinarse y arreglar el pelo', desc: '10 min • requiere Shampoo y Acondicionador o Secador • +2 Estilo y presencia hoy', duration: 10, requiredAny: ['shampoo_conditioner','hair_dryer'], limit: 1, message: 'Fede se acomodó el pelo antes de seguir con el día.', effect(s) { s.stats.estilo = clampVal(s.stats.estilo + 2, 0, 100); s.dailyAppearanceBonus = clampVal(s.dailyAppearanceBonus + 2, 0, 20); s.appearance.expression = 'confident'; } },
     shave: { title: '🪒 Afeitarse / perfilar barba', desc: '20 min • requiere Máquina de Afeitar • +3 Estilo y presencia hoy', duration: 20, energyCost: 2, requiredItem: 'electric_razor', limit: 1, message: 'Barba prolija: la cara de Fede se ve más definida.', effect(s) { s.stats.estilo = clampVal(s.stats.estilo + 3, 0, 100); s.dailyAppearanceBonus = clampVal(s.dailyAppearanceBonus + 3, 0, 20); s.appearance.beardState = 'clean'; s.equipped.beard = 'clean'; } },
     perfume: { title: '✨ Perfume y desodorante', desc: '5 min • requiere Perfume • +1 Higiene, +1 Confianza y +6 Presencia hoy', duration: 5, requiredItem: 'perfume_bottle', limit: 1, message: 'Fede agregó el toque final antes de salir.', effect(s) { s.stats.higiene = clampVal(s.stats.higiene + 1, 0, 100); s.stats.confianza = clampVal(s.stats.confianza + 1, 0, 100); s.dailyAppearanceBonus = clampVal(s.dailyAppearanceBonus + 6, 0, 20); } },

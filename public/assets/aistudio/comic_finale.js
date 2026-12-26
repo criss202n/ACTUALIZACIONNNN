@@ -77,7 +77,7 @@ const FINALE_COMIC_SCENES = [
     text: '«Dale, sin excusas… ¡cuando diga tres!»'
   },
   {
-    src: '/src/assets/images/duel_r3_desempate_1798235156218.jpg',
+    src: '/src/assets/images/duel_r3_brindis_1798306168319.jpg',
     duelScene: 'r3',
     motion: 'pan-left',
     shortTitle: 'R3: Desempate',
@@ -85,7 +85,7 @@ const FINALE_COMIC_SCENES = [
     label: '8 / 17 • Ronda 3: Desempate',
     speaker: 'Marcos',
     cls: 'promo',
-    text: '«¡No te lo puedo creer! ¿En serio tiró ese paso?»'
+    text: '«¡Uff! Sacó las llaves del auto y brindó solo para picarla.»'
   },
   {
     src: '/src/assets/images/duel_p9_patio_clean_1798235170842.jpg',
@@ -191,6 +191,7 @@ let cfDuelState = {
   rounds: [null, null, null], // true = win, false = loss
   activeRound: null
 };
+let cfTerraceChoice = null; // null | 'try_terrace' | 'friends_group' | 'friends_honest' | 'bbq_dodge'
 let cfPreloaded = new Set();
 
 const CF_AUTO_DELAY_MS = 4800;
@@ -430,16 +431,19 @@ function resolvePanelLayerSources(panelId) {
   }
 
   const validOutfits = new Set(['stained', 'clean', 'casual', 'jacket', 'gala']);
-  const validHairs = new Set(['buzz', 'combed', 'curtains', 'fade', 'long', 'side_part', 'slick_back', 'textured_crop']);
+  const validHairs = new Set(['buzz', 'combed', 'curtains', 'fade', 'long', 'side_part', 'slick_back', 'textured_crop', 'quiff']);
   const validBeards = new Set(['scruffy', 'trimmed', 'full', 'goatee', 'mustache']);
   const safeOutfit = validOutfits.has(outfitKey) ? outfitKey : 'casual';
+  const isSecretLayered = panelId === 'secret_legend' || panelId === 'secret_solo';
 
   // Las capas de cara (pelo, barba, lentes) están alineadas al píxel exacto de base.webp
   const layers = [`${basePath}/base.webp`];
-  if (safeOutfit !== 'casual') {
+  if (!isSecretLayered && safeOutfit !== 'casual') {
     layers.push(`${basePath}/outfit_${safeOutfit}.webp`);
   }
-  if (validHairs.has(hair)) layers.push(`${basePath}/hair_${hair}.webp`);
+  if (validHairs.has(hair) && !(isSecretLayered && hair === 'buzz')) {
+    layers.push(`${basePath}/hair_${hair}.webp`);
+  }
   if (validBeards.has(beard)) layers.push(`${basePath}/beard_${beard}.webp`);
   if (glasses) layers.push(`${basePath}/glasses.webp`);
   return { layers, stageKey, outfitKey: safeOutfit, hair, beard, glasses };
@@ -646,8 +650,16 @@ function getResolvedCampaignKissVariant() {
 
 function persistCampaignKissOutcome() {
   if (cfMode !== 'campaign' || typeof gameState === 'undefined' || !gameState?.flags) return;
-  const rom = getResolvedFinaleRomance();
-  gameState.flags.day30KissOutcome = rom.kissOutcome;
+  if (cfTerraceChoice === 'friends_group') {
+    gameState.flags.day30KissOutcome = 'group_night';
+  } else if (cfTerraceChoice === 'friends_honest') {
+    gameState.flags.day30KissOutcome = 'friends_honest';
+  } else if (cfTerraceChoice === 'bbq_dodge') {
+    gameState.flags.day30KissOutcome = 'bbq_dodge';
+  } else {
+    const rom = getResolvedFinaleRomance();
+    gameState.flags.day30KissOutcome = rom.kissOutcome;
+  }
   if (typeof saveGame === 'function') saveGame();
 }
 
@@ -728,7 +740,8 @@ function scheduleComicAutoPlay() {
   const s = FINALE_COMIC_SCENES[cfIndex];
   const waitingDuel = s && (
     (typeof s.duelRound === 'number' && cfDuelState.rounds[s.duelRound] === null) ||
-    (s.isDuelSummary && !getDuelSummary().played)
+    (s.isDuelSummary && !getDuelSummary().played) ||
+    (cfIndex === 9 && cfTerraceChoice === null)
   );
   if (!cfAutoPlay || waitingDuel || cfDrawerOpen || cfIndex >= FINALE_COMIC_SCENES.length - 1) return;
 
@@ -1017,11 +1030,11 @@ function renderComicDuelCard(roundIdx) {
         <div class="cf-tie-timer-bar" aria-hidden="true">
           <div class="cf-tie-timer-fill" id="cf-tie-timer-fill" style="width:100%;"></div>
         </div>
-        <p class="cf-duel-desc">Santi tira un paso ridículo frente a todos (<span id="cf-tie-timer" class="cf-num">6.5s</span>). ¿Cómo respondés?</p>
+        <p class="cf-duel-desc">Santi alza el vaso y presume las llaves del auto para achicarte frente a todos (<span id="cf-tie-timer" class="cf-num">6.5s</span>). ¿Cómo respondés?</p>
         <div class="cf-duel-choices">
-          <button type="button" class="cf-duel-choice" onclick="resolveTieBreakChoice('calm')">😎 «Tranquilo Santi, yo vine al asado, no a audicionar.»</button>
-          <button type="button" class="cf-duel-choice" onclick="resolveTieBreakChoice('humor')">😂 «¡Marcos, grabalo lento que es oro para el grupo!»</button>
-          <button type="button" class="cf-duel-choice" onclick="resolveTieBreakChoice('clash')">🔥 «¿Querés seguir pasando papelón o nos sentamos?»</button>
+          <button type="button" class="cf-duel-choice" onclick="resolveTieBreakChoice('calm')">😎 «Tranquilo Santi, yo vine a ver a la Promo, no a medir egos.»</button>
+          <button type="button" class="cf-duel-choice" onclick="resolveTieBreakChoice('humor')">😂 «Buen llavero, Santi. ¿Viene con descuento para el estacionamiento?»</button>
+          <button type="button" class="cf-duel-choice" onclick="resolveTieBreakChoice('clash')">🔥 «Diez años y todavía necesitás presumir para que te miren.»</button>
         </div>
         <div class="cf-duel-actions">
           <span class="cf-duel-hint">${socialScore >= 52 ? '✨ Buen carisma: ventaja social' : 'Tip: elegí con calma'}</span>
@@ -1094,15 +1107,86 @@ function resolveTieBreakChoice(choice) {
   let msg = '';
   if (choice === 'calm') {
     win = true;
-    msg = 'Altura total. Cami se rió y Santi quedó solo bailando.';
+    msg = 'Altura total. Santi bajó las llaves y nadie le festejó el brindis.';
   } else if (choice === 'humor') {
     win = socialBoost >= 38;
-    msg = win ? 'Estalló el patio entero con el remate.' : 'Santi forzó una risa incómoda y zafó por poco.';
+    msg = win ? 'Se rió el patio entero y Santi guardó las llaves al instante.' : 'Santi forzó una risa incómoda y zafó por poco.';
   } else {
     win = stats.confianza >= 36;
-    msg = win ? 'Le frenaste el show sin pestañear.' : 'Se armó barullo y perdiste el pulso del público.';
+    msg = win ? 'Le frenaste el show de frente y se hizo silencio.' : 'Se armó tensión y perdiste el pulso del grupo.';
   }
   finishComicDuelRound(2, win, msg);
+}
+
+function renderComicTerraceChoiceCard() {
+  const layer = document.getElementById('cf-duel-layer');
+  if (!layer) return;
+  const stageKey = getComicPlayerStageKey();
+  const rom = getResolvedFinaleRomance();
+  const isHeavy = stageKey === 'inicio' || stageKey === 'relleno';
+  const hint = rom.eligibleForKiss
+    ? 'Llegás firme: podés ir a la terraza o quedarte en plan amigos.'
+    : (isHeavy
+      ? 'Ojo: si vas en tu etapa actual te puede rechazar. Elegí qué cierre querés.'
+      : 'No hace falta forzar nada: elegí cómo cerrar la noche.');
+  cfDuelState.activeRound = 'terrace_choice';
+  layer.innerHTML = `
+    <div class="cf-duel-card is-tie">
+      <div class="cf-duel-head">
+        <span class="cf-duel-kicker">🌙 TU DECISIÓN EN EL PATIO</span>
+        <span class="cf-duel-score">${rom.eligibleForKiss ? '✨ LISTO' : '⚖️ RIESGO'}</span>
+      </div>
+      <p class="cf-duel-desc">Se calma el patio. ${hint}</p>
+      <div class="cf-duel-choices">
+        <button type="button" class="cf-duel-choice" onclick="resolveComicTerraceChoice('try_terrace')">🔥 Ir a la terraza con Cami ${rom.eligibleForKiss ? '(ir con todo)' : '(arriesgarme)'}</button>
+        <button type="button" class="cf-duel-choice" onclick="resolveComicTerraceChoice('friends_group')">🍻 Quedarme con Gonza, Lucas y Marcos (modo amigos)</button>
+        <button type="button" class="cf-duel-choice" onclick="resolveComicTerraceChoice('friends_honest')">🤝 Decirle algo honesto a Cami y cerrar sin forzar beso</button>
+        <button type="button" class="cf-duel-choice" onclick="resolveComicTerraceChoice('bbq_dodge')">🥩 Tirar un chiste e ir directo por el asado</button>
+      </div>
+    </div>
+  `;
+  layer.classList.remove('is-poster');
+  layer.classList.add('active');
+}
+
+function resolveComicTerraceChoice(choice) {
+  cfTerraceChoice = choice;
+  cfDuelState.activeRound = null;
+  const layer = document.getElementById('cf-duel-layer');
+  if (layer) {
+    layer.innerHTML = '';
+    layer.classList.remove('active', 'is-poster');
+  }
+  playComicAudio('click');
+  if (typeof gameState !== 'undefined' && gameState?.flags) {
+    if (choice === 'friends_group') {
+      gameState.flags.day30KissOutcome = 'group_night';
+      if (gameState.relationships?.gonza) gameState.relationships.gonza.affinity = clampVal((gameState.relationships.gonza.affinity || 0) + 6, -50, 100);
+      if (gameState.relationships?.lucas) gameState.relationships.lucas.affinity = clampVal((gameState.relationships.lucas.affinity || 0) + 6, -50, 100);
+      if (typeof showInlineToast === 'function') showInlineToast('🍻 Te quedaste brindando con la banda. Cero papelones, puro respeto.');
+      cfIndex = 14;
+      renderComicFinaleSlide();
+      return;
+    }
+    if (choice === 'friends_honest') {
+      gameState.flags.day30KissOutcome = 'friends_honest';
+      if (gameState.relationships?.cami) gameState.relationships.cami.trust = clampVal((gameState.relationships.cami.trust || 0) + 6, 0, 100);
+      if (typeof showInlineToast === 'function') showInlineToast('🤝 Le hablaste de frente sin forzar nada. Cami te respetó el gesto.');
+      cfIndex = 14;
+      renderComicFinaleSlide();
+      return;
+    }
+    if (choice === 'bbq_dodge') {
+      gameState.flags.day30KissOutcome = 'bbq_dodge';
+      if (gameState.relationships?.marcos) gameState.relationships.marcos.affinity = clampVal((gameState.relationships.marcos.affinity || 0) + 5, -50, 100);
+      if (typeof showInlineToast === 'function') showInlineToast('🥩 Prioridad clara: vacío del fondo antes que papelones.');
+      cfIndex = 14;
+      renderComicFinaleSlide();
+      return;
+    }
+  }
+  cfIndex = 10;
+  renderComicFinaleSlide();
 }
 
 function skipComicDuelRound(roundIdx) {
@@ -1265,11 +1349,13 @@ function renderComicFinaleSlide() {
   else if (cfIndex === 10 || cfIndex === 13) playComicAudio('romantic');
   else if (cfIndex === 16) playComicAudio('shutter');
 
-  // Duelo interactivo en viñetas 6, 7, 8 (índices 5, 6, 7) y póster final en viñeta 9 (índice 8)
+  // Duelo interactivo en viñetas 6, 7, 8 (índices 5, 6, 7), póster en viñeta 9 (índice 8) y elección de cierre en viñeta 10 (índice 9)
   if (typeof s.duelRound === 'number') {
     renderComicDuelCard(s.duelRound);
   } else if (s.isDuelSummary) {
     renderComicDuelSummaryPoster();
+  } else if (cfIndex === 9 && cfTerraceChoice === null) {
+    renderComicTerraceChoiceCard();
   } else {
     const layer = document.getElementById('cf-duel-layer');
     if (layer) { layer.innerHTML = ''; layer.classList.remove('active', 'is-poster'); }
@@ -1319,6 +1405,7 @@ function openComicFinaleViewer(startIndex = 0, opts = {}) {
   cfIndex = Math.max(0, Math.min(FINALE_COMIC_SCENES.length - 1, Number(startIndex) || 0));
   cfDrawerOpen = false;
   cfPostCreditFired = {};
+  cfTerraceChoice = null;
   syncDuelStateFromGame(!!opts.resetDuel);
   const el = ensureComicFinaleViewer();
   el.classList.toggle('clean-mode', cfCleanMode);
@@ -1364,4 +1451,140 @@ function toggleComicFinaleText() {
   const el = document.getElementById('comic-finale-viewer');
   if (el) el.classList.toggle('clean-mode', cfCleanMode);
   playComicAudio('click');
+}
+
+/* ============================================================================
+   ESCENA SECRETA EXCLUSIVA — 95–100% LEYENDA DE LA PROMO 2016
+   3 escenas distintas: brindis en 1.ª persona con la banda, Cami + Fede (capas)
+   y Fede solo frente al amanecer del Obelisco (capas reales).
+   ============================================================================ */
+const SECRET_100_ART = '/assets/images/finale_comic_layers/secret_amigos.webp';
+const SECRET_100_BEATS = [
+  {
+    src: '/assets/images/finale_comic_layers/secret_amigos.webp',
+    motion: 'is-motion-pan-left',
+    badge: '👑 ESCENA SECRETA • 1 / 3',
+    speaker: 'GONZA, LUCAS Y MARCOS',
+    speakerColor: '#fde047',
+    text: '«Diez años viendo gente prometer y desaparecer. Vos callaste bocas con hechos. ¡Salud, hermano!»'
+  },
+  {
+    layeredPanel: 'secret_legend',
+    src: '/assets/images/finale_comic_layers/secret_legend/base.webp',
+    motion: 'is-motion-zoom-in',
+    badge: '👑 ESCENA SECRETA • 2 / 3',
+    speaker: 'CAMI',
+    speakerColor: '#f9a8d4',
+    text: '«No cambiaste para gustarme ni para ganarle a Santi. Cambiaste por vos… y por eso hoy todos te miran distinto.»'
+  },
+  {
+    layeredPanel: 'secret_solo',
+    src: '/assets/images/finale_comic_layers/secret_solo/base.webp',
+    motion: 'is-motion-zoom-in',
+    badge: '👑 LEYENDA DE LA PROMO • 3 / 3',
+    speaker: 'FEDE • LEYENDA',
+    speakerColor: '#6ee7b7',
+    text: '«Hace treinta días ni me animaba a mirar el espejo. Hoy amanece sobre la ciudad y no le debo explicaciones a nadie.»'
+  }
+];
+let secret100BeatIdx = 0;
+
+function buildSecret100BeatArtworkHTML(beat) {
+  const b = beat || SECRET_100_BEATS[0];
+  const motion = b.motion || 'is-motion-zoom-in';
+  if (b.layeredPanel && typeof renderLayeredComicPanel === 'function') {
+    return renderLayeredComicPanel(b.layeredPanel, b.src, b.badge || 'Escena secreta Leyenda', motion);
+  }
+  return `<img class="cf-art ${motion}" src="${b.src}" alt="${b.badge || 'Escena secreta Leyenda'}" />`;
+}
+
+function ensureSecret100Overlay() {
+  let el = document.getElementById('secret-100-viewer');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'secret-100-viewer';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', 'Escena secreta Leyenda de la Promo 2016');
+  el.innerHTML = `
+    <div class="cf-shell">
+      <div class="cf-progress" id="s100-progress"></div>
+      <div class="cf-topbar">
+        <div class="cf-counter s100-badge" id="s100-badge"></div>
+        <div class="cf-actions">
+          <button type="button" class="cf-btn-icon cf-close-btn" onclick="closeSecret100LegendScene()" aria-label="Cerrar escena secreta">✕</button>
+        </div>
+      </div>
+      <div class="cf-stage">
+        <div id="s100-art-slot" style="position:absolute;inset:0;"></div>
+        <div class="cf-gradient"></div>
+        <div class="cf-tap prev" onclick="stepSecret100LegendScene(-1)" aria-hidden="true"></div>
+        <div class="cf-tap next" onclick="stepSecret100LegendScene(1)" aria-hidden="true"></div>
+        <div class="cf-caption-box">
+          <div class="cf-caption-meta">
+            <div class="cf-speaker" id="s100-speaker"></div>
+          </div>
+          <p class="cf-text" id="s100-text"></p>
+        </div>
+        <div class="cf-bottom">
+          <button type="button" class="cf-nav-btn" id="s100-prev" onclick="stepSecret100LegendScene(-1)">← Anterior</button>
+          <button type="button" class="cf-nav-btn primary" id="s100-next" onclick="stepSecret100LegendScene(1)">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+  return el;
+}
+
+function renderSecret100Beat() {
+  const el = ensureSecret100Overlay();
+  const beat = SECRET_100_BEATS[secret100BeatIdx];
+  const slot = el.querySelector('#s100-art-slot');
+  if (slot) slot.innerHTML = buildSecret100BeatArtworkHTML(beat);
+  el.querySelector('#s100-progress').innerHTML = SECRET_100_BEATS.map((_, i) =>
+    `<div class="cf-seg ${i < secret100BeatIdx ? 'done' : (i === secret100BeatIdx ? 'active' : '')}"><div class="cf-seg-fill"></div></div>`
+  ).join('');
+  el.querySelector('#s100-badge').textContent = beat.badge;
+  const sp = el.querySelector('#s100-speaker');
+  sp.textContent = beat.speaker;
+  sp.style.background = beat.speakerColor;
+  sp.style.color = '#0f172a';
+  el.querySelector('#s100-text').textContent = beat.text;
+  el.querySelector('#s100-prev').disabled = secret100BeatIdx === 0;
+  el.querySelector('#s100-next').textContent = secret100BeatIdx === SECRET_100_BEATS.length - 1 ? '👑 Cerrar leyenda' : 'Siguiente →';
+}
+
+function openSecret100LegendScene(forcePreview = false) {
+  let unlocked = false;
+  try { unlocked = localStorage.getItem('fede_secret_100_unlocked') === '1'; } catch (_) {}
+  const canOpen = !!forcePreview || unlocked || (typeof gameState !== 'undefined' && (gameState?.glowUp >= 95 || gameState?.flags?.secret100Unlocked));
+  if (!canOpen) {
+    if (typeof showInlineToast === 'function') showInlineToast('🔒 Alcanzá 95%–100% de Glow Up para desbloquear esta escena secreta.');
+    return false;
+  }
+  if (typeof dismissPhoneNotifBanner === 'function') dismissPhoneNotifBanner();
+  secret100BeatIdx = 0;
+  const el = ensureSecret100Overlay();
+  el.classList.add('active');
+  renderSecret100Beat();
+  if (typeof AudioFX !== 'undefined' && typeof AudioFX.playEvolution === 'function') {
+    AudioFX.playEvolution('glow_up');
+  }
+  return true;
+}
+
+function stepSecret100LegendScene(delta) {
+  if (delta > 0 && secret100BeatIdx >= SECRET_100_BEATS.length - 1) {
+    closeSecret100LegendScene();
+    return;
+  }
+  secret100BeatIdx = Math.max(0, Math.min(SECRET_100_BEATS.length - 1, secret100BeatIdx + delta));
+  playComicAudio('step');
+  renderSecret100Beat();
+}
+
+function closeSecret100LegendScene() {
+  const el = document.getElementById('secret-100-viewer');
+  if (el) el.classList.remove('active');
 }

@@ -4,7 +4,7 @@
 
 const PROLOGUE_COMIC_SCENES = [
   {
-    src: '/src/assets/images/prologue_historia_promo2016_1798247155495.jpg',
+    src: '/src/assets/images/prologue_historia_promo2016_v2_1798301856431.jpg',
     motion: 'zoom-in',
     label: '1 / 7 • Promo 2016',
     speaker: 'Diez años atrás',
@@ -31,7 +31,7 @@ const PROLOGUE_COMIC_SCENES = [
     text: '«Tres de la tarde, persianas bajas y el dedo en automático bajando reels para no pensar en nada.»'
   },
   {
-    src: '/src/assets/images/prologue_historia_excusas_1798247158008.jpg',
+    src: '/assets/aistudio/image_b1d33568.png',
     motion: 'zoom-in',
     label: '4 / 7 • «El lunes arranco»',
     speaker: 'Fede',
@@ -618,6 +618,7 @@ function adminUnlockAllContent() {
   gameState.appearance.hairState = 'fade';
   gameState.appearance.skinState = 'glow';
   gameState.appearance.beardState = 'clean';
+  gameState.appearance.accessory = 'watch';
   gameState.flags.haircutStyle = 'fade';
   gameState.flags.selfiesUnlocked = true;
   gameState.foodStock = { ingredients: 10, snacks: 10 };
@@ -883,6 +884,7 @@ function renderAdminPanel() {
           <button type="button" class="admin-btn" onclick="closeModal('admin-modal'); openCompareCinematic('🌙 LA NOCHE ANTERIOR (DÍA 29)', 'DÍA 29 • HOY', 'Vista previa de comparativa Día 29.', () => openAdminPanel('scenes'));">🌙 Día 29</button>
           <button type="button" class="admin-btn" onclick="closeModal('admin-modal'); if (typeof checkAndTriggerContextualEvent === 'function' && !checkAndTriggerContextualEvent()) showInlineToast('No hay eventos pendientes para hoy.');">⚡ Evento hoy</button>
           <button type="button" class="admin-btn is-accent" onclick="closeModal('admin-modal'); if (typeof showFinalResolution === 'function') showFinalResolution();">👑 Final Día 30</button>
+          <button type="button" class="admin-btn is-highlight" onclick="closeModal('admin-modal'); if (typeof openSecret100LegendScene === 'function') openSecret100LegendScene(true);">🌟 Escena 95–100%</button>
         </div>
       </div>
     `;

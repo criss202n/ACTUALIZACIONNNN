@@ -21,7 +21,7 @@
   const FINALE_DUEL_PLATES = {
     r1Vasos: '/src/assets/images/duel_r1_vasos_1798235153944.jpg',
     r2Pulso: '/src/assets/images/duel_r2_pulso_1798235156646.jpg',
-    r3Desempate: '/src/assets/images/duel_r3_desempate_1798235156218.jpg',
+    r3Desempate: '/src/assets/images/duel_r3_brindis_1798306168319.jpg',
     p9Summary: '/src/assets/images/duel_p9_patio_clean_1798235170842.jpg'
   };
 
@@ -196,11 +196,11 @@
       if (rounds[2]) {
         speaker = 'Cami';
         cls = 'cami';
-        text = '«Listo, Santi… por favor pará que me muero de la vergüenza ajena.»';
+        text = '«Ok, Santi… ya entendimos que tenés auto. Bajá las llaves.»';
       } else {
         speaker = 'Marcos';
         cls = 'promo';
-        text = '«Polémica en el patio… Santi mete acting y pide la repetición del VAR.»';
+        text = '«Se tiró el brindis sobrador frente a todos… Santi jugó a hacerse el importante.»';
       }
     } else if (idx === 8 && summary.played) {
       if (summary.perfectWin) {
@@ -251,10 +251,10 @@
           text = '«Me quedo con las ganas hoy… el sábado no te me escapás.»';
           break;
         case 'blocked_body':
-          label = '14 / 17 • Paso a paso';
+          label = '14 / 17 • Sin vueltas';
           speaker = 'Cami';
           cls = 'cami';
-          text = '«Qué bueno que saliste de la cueva, Fede. Seguí metiéndole a tu cambio… hoy vamos paso a paso, ¿dale?»';
+          text = '«Me parece bien que hayas dado la cara, Fede… pero hoy ni ahí un beso. Igual gracias por ser sincero.»';
           break;
         case 'blocked_presentation':
           label = '14 / 17 • Casi… pero no';
